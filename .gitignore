@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Packet Analyzer: the local database holds users' personal data - never commit it.
+# The app recreates the tables automatically on first run.
+DATA.GRIP
+DATA.GRIP-wal
+DATA.GRIP-shm
+*.db
+
+# Claude Code local preview settings
+.claude/

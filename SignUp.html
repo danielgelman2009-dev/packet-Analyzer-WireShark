@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>הרשמה - Packet Analyzer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, 'Heebo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      color: #1e293b;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #334155;
+      font-size: 0.9rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    input.error, textarea.error {
+      border-color: #ef4444;
+      background-color: #fffafb;
+    }
+
+    .error-text {
+      color: #ef4444;
+      font-size: 0.8rem;
+      display: none;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .error-text.show {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .google-btn {
+      background: white;
+      color: #1f2937;
+      border: 1.5px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .google-btn:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+
+    .google-icon {
+      font-size: 1.2rem;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .alert.show {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert.success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: #cbd5e1;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    .divider-text {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .login-link a {
+      color: #667eea;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+      color: #764ba2;
+    }
+
+    .password-strength {
+      margin-top: 6px;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0%;
+      transition: all 0.2s;
+      background: #ef4444;
+    }
+
+    .password-strength-bar.medium {
+      width: 60%;
+      background: #f59e0b;
+    }
+
+    .password-strength-bar.strong {
+      width: 100%;
+      background: #10b981;
+    }
+
+    .google-user-info {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .google-user-info .email {
+      font-weight: 600;
+      color: #059669;
+    }
+
+    .google-user-info .name {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 30px 24px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .logo {
+        font-size: 2rem;
+      }
+    }
+
+    /* ==================== עין להצגת סיסמה ==================== */
+    .pw-wrap {
+      position: relative;
+      display: block;
+    }
+
+    .pw-wrap input {
+      padding-left: 44px;
+    }
+
+    /* Edge has its own built-in eye - hide it so there aren't two */
+    .pw-wrap input::-ms-reveal {
+      display: none;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      background: none;
+      border: none;
+      padding: 6px;
+      border-radius: 6px;
+      color: #94a3b8;
+      cursor: pointer;
+      line-height: 0;
+    }
+
+    .pw-toggle.show {
+      display: block;
+    }
+
+    .pw-toggle:hover {
+      color: #667eea;
+      background: #f1f5f9;
+    }
+
+    .pw-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">🔐</div>
+    <h1>הרשמה למערכת</h1>
+    <p class="subtitle">צור חשבון חדש ותחל להשתמש ב-Packet Analyzer</p>
+  </div>
+
+  <!-- טבים -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('email')">📧 הרשמה בדוא״ל</button>
+    <button type="button" class="tab-btn" onclick="switchTab('google')">🔵 התחברות בגוגל</button>
+  </div>
+
+  <!-- ==================== טאב דוא״ל ==================== -->
+  <div id="emailTab" class="tab-content active">
+    <div id="emailAlert" class="alert"></div>
+
+    <form id="emailRegisterForm">
+      <div class="form-group">
+        <label for="fullName">שם מלא</label>
+        <input type="text" id="fullName" placeholder="שם פרטי ושם משפחה" required>
+        <span id="fullNameError" class="error-text">אנא הזן שם מלא</span>
+      </div>
+
+      <div class="form-group">
+        <label for="emailInput">כתובת דוא״ל</label>
+        <input type="email" id="emailInput" placeholder="your@email.com" required>
+        <span id="emailError" class="error-text">אנא הזן כתובת דוא״ל תקנית</span>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">סיסמה</label>
+        <input type="password" id="passwordInput" placeholder="••••••••" required>
+        <div class="password-strength">
+          <div id="passwordStrengthBar" class="password-strength-bar"></div>
+        </div>
+        <span id="passwordError" class="error-text">סיסמה חייבת להכיל לפחות 6 תווים</span>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPasswordInput">אימות סיסמה</label>
+        <input type="password" id="confirmPasswordInput" placeholder="••••••••" required>
+        <span id="confirmPasswordError" class="error-text">הסיסמאות אינן תואמות</span>
+      </div>
+
+      <div class="form-group">
+        <label for="phoneInput">מספר טלפון (אופציונלי)</label>
+        <input type="tel" id="phoneInput" placeholder="050-1234567">
+      </div>
+
+      <button type="submit" class="btn">הרשמה</button>
+    </form>
+
+    <p class="login-link">
+      כבר יש לך חשבון? <a href="Main.html">התחבר כאן</a>
+    </p>
+  </div>
+
+  <!-- ==================== טאב גוגל ==================== -->
+  <div id="googleTab" class="tab-content">
+    <div id="googleAlert" class="alert"></div>
+
+    <button type="button" id="googleSigninBtn" class="btn google-btn">
+      <span class="google-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+      </span>
+      <span>התחברות דרך Google</span>
+    </button>
+
+    <!-- חלק שני - הזנת סיסמה לאחר התחברות בגוגל -->
+    <div id="googlePasswordSection" style="display: none; margin-top: 20px;">
+      <div class="google-user-info">
+        <div class="email" id="googleUserEmail"></div>
+        <div class="name" id="googleUserName"></div>
+      </div>
+
+      <form id="googlePasswordForm">
+        <div class="form-group">
+          <label for="googlePasswordInput">הגדרת סיסמה למערכת</label>
+          <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">סיסמה זו תשמש אותך להתחברות במקביל לגוגל</p>
+          <input type="password" id="googlePasswordInput" placeholder="••••••••" required>
+          <div class="password-strength">
+            <div id="googlePasswordStrengthBar" class="password-strength-bar"></div>
+          </div>
+          <span id="googlePasswordError" class="error-text">סיסמה חייבת להכיל לפחות 6 תווים</span>
+        </div>
+
+        <div class="form-group">
+          <label for="googleConfirmPasswordInput">אימות סיסמה</label>
+          <input type="password" id="googleConfirmPasswordInput" placeholder="••••••••" required>
+          <span id="googleConfirmPasswordError" class="error-text">הסיסמאות אינן תואמות</span>
+        </div>
+
+        <button type="submit" class="btn">סיום הרשמה</button>
+      </form>
+    </div>
+
+    <p class="login-link" style="margin-top: 30px;">
+      כבר יש לך חשבון? 
+      <a href="Main.html">התחבר כאן</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  // אם הדף נפתח ישירות מהקובץ ולא דרך השרת - עוברים לשרת
+  if (location.origin !== 'http://localhost:5000') location.replace('http://localhost:5000/SignUp.html');
+
+  // ==================== החלפת טבים ====================
+  function switchTab(tabName) {
+    // הסתרת כל התבים
+    document.querySelectorAll('.tab-content').forEach(el => {
+      el.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(el => {
+      el.classList.remove('active');
+    });
+
+    // הצגת הטאב המבוקש
+    document.getElementById(tabName + 'Tab').classList.add('active');
+    event.target.classList.add('active');
+
+    // ניקוי הודעות
+    clearAllAlerts();
+  }
+
+  // ==================== הודעות ====================
+  function showAlert(elementId, message, isSuccess) {
+    const alert = document.getElementById(elementId);
+    alert.className = 'alert show ' + (isSuccess ? 'success' : 'error');
+    alert.innerHTML = (isSuccess ? '✅ ' : '❌ ') + message;
+  }
+
+  function clearAllAlerts() {
+    document.querySelectorAll('.alert').forEach(el => {
+      el.classList.remove('show');
+    });
+  }
+
+  // ==================== בדיקת חוזק סיסמה ====================
+  function checkPasswordStrength(password, barElementId) {
+    const bar = document.getElementById(barElementId);
+    if (!bar) return;
+
+    if (password.length < 6) {
+      bar.className = 'password-strength-bar';
+    } else if (password.length < 10) {
+      bar.className = 'password-strength-bar medium';
+    } else {
+      bar.className = 'password-strength-bar strong';
+    }
+  }
+
+  document.getElementById('passwordInput').addEventListener('input', (e) => {
+    checkPasswordStrength(e.target.value, 'passwordStrengthBar');
+  });
+
+  document.getElementById('googlePasswordInput').addEventListener('input', (e) => {
+    checkPasswordStrength(e.target.value, 'googlePasswordStrengthBar');
+  });
+
+  // ==================== עין להצגת / הסתרת סיסמה ====================
+  // העין מופיעה רק כשיש משהו כתוב בשדה
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_CLOSED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    const wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'pw-toggle';
+    wrap.appendChild(toggle);
+
+    function render() {
+      const visible = input.type === 'text';
+      toggle.innerHTML = visible ? EYE_CLOSED : EYE_OPEN;
+      toggle.setAttribute('aria-label', visible ? 'הסתר סיסמה' : 'הצג סיסמה');
+      toggle.title = visible ? 'הסתר סיסמה' : 'הצג סיסמה';
+      toggle.classList.toggle('show', input.value.length > 0);
+    }
+
+    toggle.addEventListener('click', () => {
+      input.type = input.type === 'password' ? 'text' : 'password';
+      render();
+      input.focus();
+    });
+
+    input.addEventListener('input', () => {
+      // כשהשדה מתרוקן - מסתירים את העין ומחזירים את הסיסמה למצב מוסתר
+      if (input.value.length === 0) input.type = 'password';
+      render();
+    });
+
+    // אחרי ניקוי הטופס (reset) - מחזירים למצב ההתחלתי
+    input.form?.addEventListener('reset', () => setTimeout(() => {
+      input.type = 'password';
+      render();
+    }));
+
+    render();
+  });
+
+  // ==================== הרשמה בדוא״ל ====================
+  document.getElementById('emailRegisterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAllAlerts();
+
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+
+    // ניקוי שגיאות
+    const errorIds = {
+      fullName: 'fullNameError',
+      emailInput: 'emailError',
+      passwordInput: 'passwordError',
+      confirmPasswordInput: 'confirmPasswordError'
+    };
+    Object.entries(errorIds).forEach(([inputId, errorId]) => {
+      document.getElementById(inputId).classList.remove('error');
+      document.getElementById(errorId).classList.remove('show');
+    });
+
+    // בדיקות
+    let hasError = false;
+
+    if (!fullName || fullName.split(' ').length < 2) {
+      document.getElementById('fullName').classList.add('error');
+      document.getElementById('fullNameError').classList.add('show');
+      hasError = true;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      document.getElementById('emailInput').classList.add('error');
+      document.getElementById('emailError').classList.add('show');
+      hasError = true;
+    }
+
+    if (password.length < 6) {
+      document.getElementById('passwordInput').classList.add('error');
+      document.getElementById('passwordError').classList.add('show');
+      hasError = true;
+    }
+
+    if (password !== confirmPassword) {
+      document.getElementById('confirmPasswordInput').classList.add('error');
+      document.getElementById('confirmPasswordError').classList.add('show');
+      hasError = true;
+    }
+
+    if (hasError) {
+      showAlert('emailAlert', 'אנא תקן את השגיאות בטופס', false);
+      return;
+    }
+
+    // שליחה לשרת
+    const phone = document.getElementById('phoneInput').value.trim();
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, email, password, phone })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert('emailAlert', data.message, false);
+        return;
+      }
+    } catch {
+      showAlert('emailAlert', 'אין חיבור לשרת', false);
+      return;
+    }
+
+    // הרשמה מוצלחת
+    showAlert('emailAlert', 'ההרשמה בוצעה בהצלחה! מפנה לדף כניסה...', true);
+
+    setTimeout(() => {
+      window.location.href = 'Main.html';
+    }, 2000);
+  });
+
+  // ==================== התחברות בגוגל ====================
+  let googleUserData = null;
+
+  document.getElementById('googleSigninBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    clearAllAlerts();
+
+    // סימולציה של התחברות בגוגל
+    googleUserData = {
+      name: 'יוסי לוי',
+      email: 'yossi.levi@gmail.com'
+    };
+
+    // הצגת פרטי המשתמש
+    document.getElementById('googleUserName').textContent = googleUserData.name;
+    document.getElementById('googleUserEmail').textContent = '✅ ' + googleUserData.email;
+    
+    // הצגת טופס הזנת הסיסמה
+    document.getElementById('googlePasswordSection').style.display = 'block';
+    document.getElementById('googleSigninBtn').style.display = 'none';
+    document.getElementById('googlePasswordInput').focus();
+  });
+
+  // טופס סיסמה של גוגל
+  document.getElementById('googlePasswordForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearAllAlerts();
+
+    const password = document.getElementById('googlePasswordInput').value;
+    const confirmPassword = document.getElementById('googleConfirmPasswordInput').value;
+
+    // ניקוי שגיאות
+    ['googlePasswordInput', 'googleConfirmPasswordInput'].forEach(id => {
+      document.getElementById(id).classList.remove('error');
+    });
+    document.getElementById('googlePasswordError').classList.remove('show');
+    document.getElementById('googleConfirmPasswordError').classList.remove('show');
+
+    // בדיקות
+    let hasError = false;
+
+    if (password.length < 6) {
+      document.getElementById('googlePasswordInput').classList.add('error');
+      document.getElementById('googlePasswordError').classList.add('show');
+      hasError = true;
+    }
+
+    if (password !== confirmPassword) {
+      document.getElementById('googleConfirmPasswordInput').classList.add('error');
+      document.getElementById('googleConfirmPasswordError').classList.add('show');
+      hasError = true;
+    }
+
+    if (hasError) {
+      showAlert('googleAlert', 'אנא תקן את השגיאות', false);
+      return;
+    }
+
+    // הרשמה מוצלחת
+    showAlert('googleAlert', 'ההרשמה דרך Google בוצעה בהצלחה! מפנה לדף כניסה...', true);
+    
+    setTimeout(() => {
+      // window.location.href = 'index.html';
+      document.getElementById('googlePasswordForm').reset();
+      document.getElementById('googlePasswordSection').style.display = 'none';
+      document.getElementById('googleSigninBtn').style.display = 'flex';
+      googleUserData = null;
+    }, 2000);
+  });
+</script>
+
+</body>
+</html>

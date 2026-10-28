@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Console - Packet Analyzer</title>
+<style>
+  :root {
+    --bg: #f3f4f7;
+    --card: #ffffff;
+    --border: #e3e6ec;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --sidebar: #1c1f27;
+    --sidebar-text: #c9ceda;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --accent-soft: #fff4e0;
+    --danger: #dc2626;
+    --danger-soft: #fdecec;
+    --success: #16a34a;
+    --success-soft: #e8f7ee;
+    --info: #2563eb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Roboto, 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ==================== סרגל צד ==================== */
+  .sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid #2c303b; }
+  .logo-mark {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #1c1f27;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem;
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-text strong { color: #fff; display: block; font-size: 1rem; }
+  .logo-text span { font-size: 0.75rem; color: var(--accent); letter-spacing: 1px; }
+  nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+  .nav-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #6f7686; padding: 12px 10px 6px; }
+  .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    color: var(--sidebar-text); text-decoration: none;
+    font-size: 0.93rem; margin-bottom: 2px;
+  }
+  .nav-link:hover { background: #262a35; color: #fff; }
+  .nav-link.active { background: var(--accent); color: #1c1f27; font-weight: 600; }
+  .nav-link .icon { width: 20px; text-align: center; }
+  .side-user { padding: 16px 20px; border-top: 1px solid #2c303b; font-size: 0.85rem; }
+  .side-user .name { color: #fff; font-weight: 600; }
+  .side-user .email { color: #8a90a0; font-size: 0.78rem; margin: 2px 0 10px; direction: ltr; text-align: right; }
+
+  /* ==================== תוכן ==================== */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: sticky; top: 0; z-index: 5;
+  }
+  .topbar h1 { font-size: 1.3rem; font-weight: 700; }
+  .topbar .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 600;
+    background: #eef0f4; color: var(--muted);
+  }
+  .live-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+  .live-pill.on { background: var(--success-soft); color: var(--success); }
+  .live-pill.on .dot { background: var(--success); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  main { padding: 24px 28px; }
+  section { display: none; }
+  section.active { display: block; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card-head h2 { font-size: 1rem; font-weight: 700; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+  .kpi-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--accent-soft); }
+  .kpi .label { font-size: 0.8rem; color: var(--muted); }
+  .kpi .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; gap: 10px; }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .meta { color: var(--muted); font-size: 0.8rem; }
+
+  .live-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .live-card .big { font-size: 1.05rem; font-weight: 600; }
+
+  /* ==================== טבלאות ==================== */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: #f8f9fb; color: var(--muted); font-weight: 600; font-size: 0.8rem; text-align: right; padding: 10px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; position: sticky; top: 0; }
+  td { padding: 10px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+  td.actions { display: table-cell; }
+  td.actions > * + * { margin-right: 4px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafbfc; }
+  .ltr { direction: ltr; text-align: right; font-family: Consolas, 'Courier New', monospace; font-size: 0.82rem; }
+  .muted { color: var(--muted); }
+  .empty { text-align: center; padding: 30px; color: var(--muted); }
+  .clickable { cursor: pointer; }
+
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .badge.admin { background: var(--accent-soft); color: var(--accent-dark); }
+  .badge.user { background: #eef0f4; color: var(--muted); }
+  .badge.live { background: var(--success-soft); color: var(--success); }
+  .badge.proto { background: #e8eefc; color: var(--info); }
+
+  /* ==================== כפתורים וטפסים ==================== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 0.85rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { background: #f5f6f8; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1c1f27; }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.danger { color: var(--danger); border-color: #f3c4c4; }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn.sm { padding: 5px 9px; font-size: 0.8rem; }
+  .btn.dark { background: #2c303b; border-color: #3a3f4c; color: #fff; width: 100%; justify-content: center; }
+  .btn.dark:hover { background: #363b48; }
+  .actions { display: flex; gap: 6px; }
+
+  input, select, textarea {
+    font-family: inherit; font-size: 0.9rem;
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input[dir="ltr"] { text-align: left; }
+
+  /* ==================== חלונות עריכה ==================== */
+  dialog {
+    border: none; border-radius: 14px; padding: 0;
+    width: min(460px, calc(100vw - 32px));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    margin: auto;
+  }
+  dialog.wide { width: min(760px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(28, 31, 39, 0.55); }
+  .dlg-head { padding: 18px 22px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .dlg-head .accent-bar { width: 4px; height: 20px; background: var(--accent); border-radius: 2px; margin-left: 10px; display: inline-block; vertical-align: middle; }
+  .dlg-body { padding: 18px 22px; }
+  .dlg-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-start; background: #fafbfc; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 0.82rem; font-weight: 600; color: #374151; }
+  .field input, .field select, .field textarea { width: 100%; }
+  .dlg-error { display: none; background: var(--danger-soft); color: var(--danger); padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 12px; }
+  .dlg-error.show { display: block; }
+  pre.hex {
+    direction: ltr; text-align: left;
+    font-family: Consolas, 'Courier New', monospace; font-size: 0.8rem; line-height: 1.5;
+    background: #1c1f27; color: #e5e7eb; padding: 14px; border-radius: 8px;
+    max-height: 60vh; overflow: auto;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 24px; z-index: 50;
+    padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    transform: translateY(120px); transition: transform 0.25s ease;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.ok { background: var(--success); color: #fff; }
+  .toast.err { background: var(--danger); color: #fff; }
+
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
+    .nav-label { display: none; }
+    .side-user { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; }
+    .side-user .email { display: none; }
+    .side-user .btn.dark { width: auto; }
+    .grid-2 { grid-template-columns: 1fr; }
+    main, .topbar { padding-left: 16px; padding-right: 16px; }
+    .topbar { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">PA</div>
+    <div class="logo-text"><strong>Packet Analyzer</strong><span>ADMIN CONSOLE</span></div>
+  </div>
+  <nav>
+    <div class="nav-label">ניהול</div>
+    <a class="nav-link" href="#overview" data-section="overview"><span class="icon">📊</span>סקירה כללית</a>
+    <a class="nav-link" href="#users" data-section="users"><span class="icon">👥</span>משתמשים</a>
+    <a class="nav-link" href="#sessions" data-section="sessions"><span class="icon">🗂️</span>סשני לכידה</a>
+    <a class="nav-link" href="#packets" data-section="packets"><span class="icon">🔎</span>חיפוש פקטות</a>
+    <div class="nav-label">כמו כל משתמש</div>
+    <a class="nav-link" href="Dashboard.html"><span class="icon">📡</span>לכידה חיה (Dashboard)</a>
+  </nav>
+  <div class="side-user">
+    <div class="name" id="meName"></div>
+    <div class="email" id="meEmail"></div>
+    <button class="btn dark" id="logoutBtn">התנתקות</button>
+  </div>
+</aside>
+
+<div class="content">
+  <div class="topbar">
+    <div>
+      <h1 id="pageTitle">סקירה כללית</h1>
+      <div class="sub" id="pageSub"></div>
+    </div>
+    <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillText">אין לכידה פעילה</span></div>
+  </div>
+
+  <main>
+    <!-- ==================== סקירה כללית ==================== -->
+    <section id="overview">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="live-card">
+          <div>
+            <div class="muted" style="font-size: 0.8rem;">לכידה חיה</div>
+            <div class="big" id="liveText">אין לכידה פעילה כרגע</div>
+          </div>
+          <div class="actions">
+            <a class="btn" href="Dashboard.html">📡 פתח Dashboard</a>
+            <button class="btn danger" id="liveStopBtn" style="display: none;">■ עצור לכידה</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>נרשמו לאחרונה</h2><a class="btn sm" href="#users">לכל המשתמשים</a></div>
+          <div id="recentUsers"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>לכידות אחרונות</h2><a class="btn sm" href="#sessions">לכל הלכידות</a></div>
+          <div id="recentSessions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== משתמשים ==================== -->
+    <section id="users">
+      <div class="card">
+        <div class="card-head">
+          <div class="toolbar">
+            <input id="userSearch" placeholder="🔍 חיפוש לפי שם, מייל או טלפון" style="width: 280px;"/>
+            <select id="roleFilter">
+              <option value="">כל התפקידים</option>
+              <option value="admin">מנהלים</option>
+              <option value="user">משתמשים</option>
+            </select>
+          </div>
+          <button class="btn primary" id="addUserBtn">➕ משתמש חדש</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>שם מלא</th><th>דוא״ל</th><th>טלפון</th><th>תפקיד</th><th>נרשם</th><th>התחבר לאחרונה</th><th>לכידות</th><th>פעולות</th></tr></thead>
+            <tbody id="usersRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== סשני לכידה ==================== -->
+    <section id="sessions">
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>משתמש</th><th>הערה</th><th>כרטיס רשת</th><th>פילטר</th><th>התחיל</th><th>הסתיים</th><th>פקטות</th><th>פעולות</th></tr></thead>
+            <tbody id="sessionsRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== חיפוש פקטות ==================== -->
+    <section id="packets">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom: 14px;">
+          <select id="pktSession"><option value="">כל הסשנים</option></select>
+          <select id="pktProtocol"><option value="">כל הפרוטוקולים</option></select>
+          <input id="pktIp" dir="ltr" placeholder="IP (מקור או יעד)" style="width: 180px;"/>
+          <button class="btn primary" id="pktSearchBtn">חיפוש</button>
+          <button class="btn" id="pktClearBtn">ניקוי</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>סשן</th><th>משתמש</th><th>זמן</th><th>מקור</th><th>יעד</th><th>פרוטוקול</th><th>אורך</th><th>Info</th><th></th></tr></thead>
+            <tbody id="packetRows"></tbody>
+          </table>
+        </div>
+        <div style="text-align: center; margin-top: 14px;">
+          <button class="btn" id="pktMoreBtn" style="display: none;">טען עוד</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== חלון: הוספה / עריכת משתמש ==================== -->
+<dialog id="userDialog">
+  <form id="userForm">
+    <div class="dlg-head"><span><span class="accent-bar"></span><span id="userDialogTitle">עריכת משתמש</span></span></div>
+    <div class="dlg-body">
+      <div class="dlg-error" id="userError"></div>
+      <div class="field"><label for="uName">שם מלא</label><input id="uName" required/></div>
+      <div class="field"><label for="uEmail">דוא״ל</label><input id="uEmail" type="email" dir="ltr" required/></div>
+      <div class="field"><label for="uPhone">טלפון</label><input id="uPhone" type="tel" dir="ltr"/></div>
+      <div class="field">
+        <label for="uRole">תפקיד</label>
+        <select id="uRole"><option value="user">משתמש</option><option value="admin">מנהל</option></select>
+      </div>
+      <div class="field" id="uPasswordField"><label for="uPassword">סיסמה (לפחות 6 תווים)</label><input id="uPassword" type="password"/></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn primary" type="submit">שמירה</button>
+      <button class="btn" type="button" data-close>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== חלון: איפוס סיסמה ==================== -->
+<dialog id="passwordDialog">
+  <form id="passwordForm">
+    <div class="dlg-head"><span><span class="accent-bar"></span>איפוס סיסמה — <span id="pwUserName"></span></span></div>
+    <div class="dlg-body">
+      <div class="dlg-error" id="passwordError"></div>
+      <div class="field"><label for="pwNew">סיסמה חדשה</label><input id="pwNew" type="password" required/></div>
+      <div class="field"><label for="pwConfirm">אימות סיסמה</label><input id="pwConfirm" type="password" required/></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn primary" type="submit">איפוס</button>
+      <button class="btn" type="button" data-close>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== חלון: הערה לסשן ==================== -->
+<dialog id="noteDialog">
+  <form id="noteForm">
+    <div class="dlg-head"><span><span class="accent-bar"></span>הערה לסשן #<span id="noteSessionId"></span></span></div>
+    <div class="dlg-body">
+      <div class="dlg-error" id="noteError"></div>
+      <div class="field"><label for="noteText">הערה</label><textarea id="noteText" rows="4" placeholder="למשל: בדיקת תעבורה במעבדה"></textarea></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn primary" type="submit">שמירה</button>
+      <button class="btn" type="button" data-close>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== חלון: תוכן פקטה ==================== -->
+<dialog id="hexDialog" class="wide">
+  <div class="dlg-head"><span><span class="accent-bar"></span><span id="hexTitle"></span></span></div>
+  <div class="dlg-body"><pre class="hex" id="hexDump"></pre></div>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>סגירה</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // אם הדף נפתח ישירות מהקובץ ולא דרך השרת - עוברים לשרת
+  if (location.origin !== 'http://localhost:5000') location.replace('http://localhost:5000/Admin.html' + location.hash);
+
+  const $ = id => document.getElementById(id);
+  const SECTIONS = {
+    overview: ['סקירה כללית', 'מצב המערכת במבט אחד'],
+    users: ['משתמשים', 'הוספה, עריכה, איפוס סיסמה ומחיקה של משתמשים'],
+    sessions: ['סשני לכידה', 'כל הלכידות של כל המשתמשים'],
+    packets: ['חיפוש פקטות', 'חיפוש בכל הפקטות שנשמרו במסד']
+  };
+
+  let me = null;
+  let users = [];
+  let sessions = [];
+  let liveStatus = null;
+  let editingUserId = null;
+  let passwordUserId = null;
+  let noteSessionId = null;
+  let oldestPacketId = null;
+
+  // ==================== עזרים ====================
+  async function api(url, options = {}) {
+    const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+    if (res.status === 401) { window.location.href = 'Main.html'; throw new Error('unauthorized'); }
+    if (res.status === 403 && url.startsWith('/api/admin')) { window.location.href = 'Dashboard.html'; throw new Error('forbidden'); }
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw new Error(data?.message || 'שגיאה בשרת');
+    return data;
+  }
+
+  function toast(message, ok = true) {
+    const t = $('toast');
+    t.textContent = (ok ? '✓ ' : '✕ ') + message;
+    t.className = 'toast show ' + (ok ? 'ok' : 'err');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function formatDate(iso) {
+    return iso ? new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  }
+  function formatDay(iso) {
+    return iso ? new Date(iso).toLocaleDateString('he-IL') : '—';
+  }
+  function formatBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function endpoint(ip, port) {
+    if (!ip) return '—';
+    return port != null ? `${ip}:${port}` : ip;
+  }
+  function roleBadge(role) {
+    return role === 'admin' ? '<span class="badge admin">מנהל</span>' : '<span class="badge user">משתמש</span>';
+  }
+  function showDialogError(id, message) {
+    $(id).textContent = message;
+    $(id).classList.toggle('show', !!message);
+  }
+
+  document.querySelectorAll('dialog [data-close]').forEach(b =>
+    b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // ==================== ניווט ====================
+  function route() {
+    const name = location.hash.slice(1) || 'overview';
+    const section = SECTIONS[name] ? name : 'overview';
+    document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === section));
+    document.querySelectorAll('.nav-link[data-section]').forEach(a => a.classList.toggle('active', a.dataset.section === section));
+    $('pageTitle').textContent = SECTIONS[section][0];
+    $('pageSub').textContent = SECTIONS[section][1];
+    load(section);
+  }
+  window.addEventListener('hashchange', route);
+
+  async function load(section) {
+    try {
+      if (section === 'overview') await loadOverview();
+      if (section === 'users') await loadUsers();
+      if (section === 'sessions') await loadSessions();
+      if (section === 'packets') await loadPacketFilters();
+    } catch (e) {
+      if (e.message !== 'unauthorized' && e.message !== 'forbidden') toast(e.message, false);
+    }
+  }
+
+  // ==================== לכידה חיה ====================
+  async function refreshLive() {
+    liveStatus = await api('/api/capture/status');
+    const owner = users.find(u => u.id === liveStatus.ownerId);
+    const on = liveStatus.running;
+    $('livePill').classList.toggle('on', on);
+    $('livePillText').textContent = on ? `לכידה פעילה · ${liveStatus.captured.toLocaleString()} פקטות` : 'אין לכידה פעילה';
+    $('liveText').textContent = on
+      ? `${owner ? owner.fullName : 'משתמש'} לוכד עכשיו · ${liveStatus.captured.toLocaleString()} פקטות`
+      : 'אין לכידה פעילה כרגע';
+    $('liveStopBtn').style.display = on ? 'inline-flex' : 'none';
+  }
+
+  $('liveStopBtn').addEventListener('click', async () => {
+    if (!confirm('לעצור את הלכידה הפעילה?')) return;
+    try {
+      await api('/api/capture/stop', { method: 'POST' });
+      toast('הלכידה נעצרה');
+      await refreshLive();
+    } catch (e) { toast(e.message, false); }
+  });
+
+  // ==================== סקירה כללית ====================
+  async function loadOverview() {
+    const [summary, u, s] = await Promise.all([api('/api/admin/summary'), api('/api/admin/users'), api('/api/admin/sessions')]);
+    users = u;
+    sessions = s;
+    const kpis = [
+      ['👥', 'משתמשים', summary.users.toLocaleString()],
+      ['🛡️', 'מנהלים', summary.admins.toLocaleString()],
+      ['🗂️', 'סשני לכידה', summary.sessions.toLocaleString()],
+      ['📦', 'פקטות שמורות', summary.packets.toLocaleString()],
+      ['💾', 'גודל המסד', formatBytes(summary.dbBytes)],
+    ];
+    $('kpis').innerHTML = kpis.map(([icon, label, value]) => `
+      <div class="kpi"><div class="kpi-icon">${icon}</div>
+        <div><div class="label">${label}</div><div class="value">${escapeHtml(value)}</div></div></div>`).join('');
+
+    const recentUsers = [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
+    $('recentUsers').innerHTML = recentUsers.map(x => `
+      <div class="list-item">
+        <div>${escapeHtml(x.fullName)} ${roleBadge(x.role)}<div class="meta ltr">${escapeHtml(x.email)}</div></div>
+        <div class="meta">${formatDate(x.createdAt)}</div>
+      </div>`).join('') || '<div class="empty">אין משתמשים</div>';
+
+    $('recentSessions').innerHTML = sessions.slice(0, 5).map(x => `
+      <div class="list-item">
+        <div>#${x.id} · ${escapeHtml(x.userName)} ${x.running ? '<span class="badge live">פעיל</span>' : ''}
+          <div class="meta">${x.packets.toLocaleString()} פקטות${x.note ? ' · ' + escapeHtml(x.note) : ''}</div></div>
+        <div class="meta">${formatDate(x.startedAt)}</div>
+      </div>`).join('') || '<div class="empty">עדיין לא בוצעו לכידות</div>';
+
+    await refreshLive();
+  }
+
+  // ==================== משתמשים ====================
+  async function loadUsers() {
+    users = await api('/api/admin/users');
+    renderUsers();
+  }
+
+  function renderUsers() {
+    const q = $('userSearch').value.trim().toLowerCase();
+    const role = $('roleFilter').value;
+    const list = users.filter(u =>
+      (!role || u.role === role) &&
+      (!q || [u.fullName, u.email, u.phone].some(v => (v || '').toLowerCase().includes(q))));
+
+    $('usersRows').innerHTML = list.length === 0
+      ? '<tr><td colspan="9" class="empty">לא נמצאו משתמשים</td></tr>'
+      : list.map(u => {
+          const self = u.id === me.id;
+          return `<tr>
+            <td class="muted">${u.id}</td>
+            <td><strong>${escapeHtml(u.fullName)}</strong>${self ? ' <span class="muted">(את/ה)</span>' : ''}</td>
+            <td class="ltr">${escapeHtml(u.email)}</td>
+            <td class="ltr">${escapeHtml(u.phone || '—')}</td>
+            <td>${roleBadge(u.role)}</td>
+            <td class="muted" title="${formatDate(u.createdAt)}">${formatDay(u.createdAt)}</td>
+            <td class="muted" title="${formatDate(u.lastLoginAt)}">${formatDay(u.lastLoginAt)}</td>
+            <td>${u.sessions}</td>
+            <td class="actions">
+              <button class="btn sm" data-action="edit" data-id="${u.id}" title="עריכת פרטים">✏️</button>
+              <button class="btn sm" data-action="password" data-id="${u.id}" title="איפוס סיסמה">🔑</button>
+              <button class="btn sm danger" data-action="delete" data-id="${u.id}" ${self ? 'disabled title="אי אפשר למחוק את עצמך"' : 'title="מחיקת משתמש"'}>🗑</button>
+            </td>
+          </tr>`;
+        }).join('');
+  }
+
+  $('userSearch').addEventListener('input', renderUsers);
+  $('roleFilter').addEventListener('change', renderUsers);
+
+  $('addUserBtn').addEventListener('click', () => {
+    editingUserId = null;
+    $('userDialogTitle').textContent = 'משתמש חדש';
+    $('userForm').reset();
+    $('uRole').disabled = false;
+    $('uPasswordField').style.display = '';
+    $('uPassword').required = true;
+    showDialogError('userError', '');
+    $('userDialog').showModal();
+  });
+
+  $('usersRows').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const user = users.find(u => u.id === Number(btn.dataset.id));
+    if (!user) return;
+
+    if (btn.dataset.action === 'edit') {
+      editingUserId = user.id;
+      $('userDialogTitle').textContent = 'עריכת משתמש — ' + user.fullName;
+      $('uName').value = user.fullName;
+      $('uEmail').value = user.email;
+      $('uPhone').value = user.phone || '';
+      $('uRole').value = user.role;
+      $('uRole').disabled = user.id === me.id;
+      $('uPasswordField').style.display = 'none';
+      $('uPassword').required = false;
+      showDialogError('userError', '');
+      $('userDialog').showModal();
+    }
+
+    if (btn.dataset.action === 'password') {
+      passwordUserId = user.id;
+      $('pwUserName').textContent = user.fullName;
+      $('passwordForm').reset();
+      showDialogError('passwordError', '');
+      $('passwordDialog').showModal();
+    }
+
+    if (btn.dataset.action === 'delete') {
+      if (!confirm(`למחוק את ${user.fullName}? כל הלכידות והפקטות שלו יימחקו גם הן.`)) return;
+      try {
+        await api(`/api/admin/users/${user.id}`, { method: 'DELETE' });
+        toast('המשתמש נמחק');
+        await loadUsers();
+      } catch (err) { toast(err.message, false); }
+    }
+  });
+
+  $('userForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = {
+      fullName: $('uName').value.trim(),
+      email: $('uEmail').value.trim(),
+      phone: $('uPhone').value.trim(),
+      role: $('uRole').value
+    };
+    try {
+      if (editingUserId) {
+        await api(`/api/admin/users/${editingUserId}`, { method: 'PUT', body: JSON.stringify(body) });
+        toast('הפרטים עודכנו');
+      } else {
+        body.password = $('uPassword').value;
+        await api('/api/admin/users', { method: 'POST', body: JSON.stringify(body) });
+        toast('המשתמש נוצר');
+      }
+      $('userDialog').close();
+      await loadUsers();
+      if (editingUserId === me.id) await loadMe();
+    } catch (err) {
+      showDialogError('userError', err.message);
+    }
+  });
+
+  $('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('pwNew').value !== $('pwConfirm').value) {
+      showDialogError('passwordError', 'הסיסמאות אינן תואמות');
+      return;
+    }
+    try {
+      await api(`/api/admin/users/${passwordUserId}/password`, { method: 'POST', body: JSON.stringify({ password: $('pwNew').value }) });
+      $('passwordDialog').close();
+      toast('הסיסמה אופסה');
+    } catch (err) {
+      showDialogError('passwordError', err.message);
+    }
+  });
+
+  // ==================== סשני לכידה ====================
+  async function loadSessions() {
+    sessions = await api('/api/admin/sessions');
+    $('sessionsRows').innerHTML = sessions.length === 0
+      ? '<tr><td colspan="9" class="empty">עדיין לא בוצעו לכידות</td></tr>'
+      : sessions.map(s => `<tr>
+          <td class="muted">${s.id}</td>
+          <td>${escapeHtml(s.userName)}<div class="muted ltr">${escapeHtml(s.email || '')}</div></td>
+          <td>${s.note ? escapeHtml(s.note) : '<span class="muted">—</span>'}</td>
+          <td class="ltr" title="${escapeHtml(s.device)}">${escapeHtml(s.device.length > 32 ? '…' + s.device.slice(-30) : s.device)}</td>
+          <td class="ltr">${escapeHtml(s.filter || '—')}</td>
+          <td class="muted">${formatDate(s.startedAt)}</td>
+          <td>${s.running ? '<span class="badge live">לוכד עכשיו</span>' : `<span class="muted">${formatDate(s.stoppedAt)}</span>`}</td>
+          <td>${s.packets.toLocaleString()}</td>
+          <td class="actions">
+            <a class="btn sm" href="Dashboard.html?session=${s.id}" title="צפייה ב-Dashboard">👁</a>
+            <button class="btn sm" data-action="packets" data-id="${s.id}" title="חיפוש בפקטות של הסשן">🔎</button>
+            <button class="btn sm" data-action="note" data-id="${s.id}" title="עריכת הערה">✏️</button>
+            ${s.running
+              ? `<button class="btn sm danger" data-action="stop" data-id="${s.id}" title="עצירת הלכידה">■</button>`
+              : `<button class="btn sm danger" data-action="delete" data-id="${s.id}" title="מחיקת הסשן">🗑</button>`}
+          </td>
+        </tr>`).join('');
+  }
+
+  $('sessionsRows').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const session = sessions.find(s => s.id === Number(btn.dataset.id));
+    if (!session) return;
+
+    if (btn.dataset.action === 'packets') {
+      $('pktSession').dataset.preset = session.id;
+      location.hash = '#packets';
+    }
+
+    if (btn.dataset.action === 'note') {
+      noteSessionId = session.id;
+      $('noteSessionId').textContent = session.id;
+      $('noteText').value = session.note || '';
+      showDialogError('noteError', '');
+      $('noteDialog').showModal();
+    }
+
+    if (btn.dataset.action === 'stop') {
+      if (!confirm(`לעצור את הלכידה של ${session.userName}?`)) return;
+      try {
+        await api('/api/capture/stop', { method: 'POST' });
+        toast('הלכידה נעצרה');
+        await loadSessions();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    if (btn.dataset.action === 'delete') {
+      if (!confirm(`למחוק את סשן #${session.id} ואת כל ${session.packets.toLocaleString()} הפקטות שלו?`)) return;
+      try {
+        await api(`/api/admin/sessions/${session.id}`, { method: 'DELETE' });
+        toast('הסשן נמחק');
+        await loadSessions();
+      } catch (err) { toast(err.message, false); }
+    }
+  });
+
+  $('noteForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api(`/api/admin/sessions/${noteSessionId}`, { method: 'PUT', body: JSON.stringify({ note: $('noteText').value }) });
+      $('noteDialog').close();
+      toast('ההערה נשמרה');
+      await loadSessions();
+    } catch (err) {
+      showDialogError('noteError', err.message);
+    }
+  });
+
+  // ==================== חיפוש פקטות ====================
+  async function loadPacketFilters() {
+    const [s, protocols] = await Promise.all([api('/api/admin/sessions'), api('/api/admin/protocols')]);
+    sessions = s;
+    const preset = $('pktSession').dataset.preset;
+    const current = preset || $('pktSession').value;
+    delete $('pktSession').dataset.preset;
+
+    $('pktSession').innerHTML = '<option value="">כל הסשנים</option>' + sessions.map(x =>
+      `<option value="${x.id}">#${x.id} · ${escapeHtml(x.userName)}${x.note ? ' · ' + escapeHtml(x.note) : ''}</option>`).join('');
+    $('pktSession').value = current || '';
+
+    const currentProto = $('pktProtocol').value;
+    $('pktProtocol').innerHTML = '<option value="">כל הפרוטוקולים</option>' +
+      protocols.map(p => `<option>${escapeHtml(p)}</option>`).join('');
+    $('pktProtocol').value = currentProto;
+
+    await searchPackets(true);
+  }
+
+  async function searchPackets(reset) {
+    if (reset) {
+      oldestPacketId = null;
+      $('packetRows').innerHTML = '';
+    }
+    const params = new URLSearchParams({ limit: 100 });
+    if ($('pktSession').value) params.set('sessionId', $('pktSession').value);
+    if ($('pktProtocol').value) params.set('protocol', $('pktProtocol').value);
+    if ($('pktIp').value.trim()) params.set('ip', $('pktIp').value.trim());
+    if (oldestPacketId) params.set('beforeId', oldestPacketId);
+
+    const packets = await api('/api/admin/packets?' + params);
+    if (reset && packets.length === 0) {
+      $('packetRows').innerHTML = '<tr><td colspan="10" class="empty">לא נמצאו פקטות</td></tr>';
+    }
+    $('packetRows').insertAdjacentHTML('beforeend', packets.map(p => `
+      <tr class="clickable" data-id="${p.id}">
+        <td class="muted">${p.id}</td>
+        <td>#${p.sessionId ?? '—'}</td>
+        <td>${escapeHtml(p.userName || '—')}</td>
+        <td class="ltr">${new Date(p.time).toLocaleTimeString('he-IL', { hour12: false })}</td>
+        <td class="ltr">${escapeHtml(endpoint(p.srcIp, p.srcPort))}</td>
+        <td class="ltr">${escapeHtml(endpoint(p.dstIp, p.dstPort))}</td>
+        <td><span class="badge proto">${escapeHtml(p.protocol || '?')}</span></td>
+        <td>${p.length}</td>
+        <td class="ltr" style="white-space: normal; min-width: 220px;">${escapeHtml(p.info)}</td>
+        <td><button class="btn sm danger" data-delete-packet="${p.id}" title="מחיקת פקטה">🗑</button></td>
+      </tr>`).join(''));
+
+    if (packets.length) oldestPacketId = packets[packets.length - 1].id;
+    $('pktMoreBtn').style.display = packets.length === 100 ? 'inline-flex' : 'none';
+  }
+
+  $('pktSearchBtn').addEventListener('click', () => searchPackets(true).catch(e => toast(e.message, false)));
+  $('pktIp').addEventListener('keydown', e => { if (e.key === 'Enter') $('pktSearchBtn').click(); });
+  $('pktMoreBtn').addEventListener('click', () => searchPackets(false).catch(e => toast(e.message, false)));
+  $('pktClearBtn').addEventListener('click', () => {
+    $('pktSession').value = '';
+    $('pktProtocol').value = '';
+    $('pktIp').value = '';
+    $('pktSearchBtn').click();
+  });
+
+  $('packetRows').addEventListener('click', async (e) => {
+    const del = e.target.closest('button[data-delete-packet]');
+    if (del) {
+      if (!confirm(`למחוק את פקטה #${del.dataset.deletePacket}?`)) return;
+      try {
+        await api(`/api/admin/packets/${del.dataset.deletePacket}`, { method: 'DELETE' });
+        del.closest('tr').remove();
+        toast('הפקטה נמחקה');
+      } catch (err) { toast(err.message, false); }
+      return;
+    }
+
+    const row = e.target.closest('tr[data-id]');
+    if (!row) return;
+    try {
+      const p = await api('/api/packets/' + row.dataset.id);
+      const bytes = Uint8Array.from(atob(p.raw), c => c.charCodeAt(0));
+      $('hexTitle').textContent = `פקטה #${p.id} · ${p.protocol} · ${bytes.length} bytes`;
+      $('hexDump').textContent = hexDump(bytes) || '(אין תוכן)';
+      $('hexDialog').showModal();
+    } catch (err) { toast(err.message, false); }
+  });
+
+  function hexDump(bytes) {
+    const lines = [];
+    for (let i = 0; i < bytes.length; i += 16) {
+      const chunk = bytes.slice(i, i + 16);
+      const hex = Array.from(chunk, b => b.toString(16).padStart(2, '0')).join(' ').padEnd(47);
+      const ascii = Array.from(chunk, b => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('');
+      lines.push(i.toString(16).padStart(4, '0') + '  ' + hex + '  ' + ascii);
+    }
+    return lines.join('\n');
+  }
+
+  // ==================== כללי ====================
+  async function loadMe() {
+    me = await api('/api/me');
+    $('meName').textContent = '🛡️ ' + me.fullName;
+    $('meEmail').textContent = me.email;
+  }
+
+  $('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'Main.html';
+  });
+
+  (async () => {
+    await loadMe();
+    users = await api('/api/admin/users');
+    route();
+    setInterval(() => refreshLive().catch(() => {}), 3000);
+  })().catch(e => {
+    if (e.message !== 'unauthorized' && e.message !== 'forbidden') toast(e.message, false);
+  });
+</script>
+</body>
+</html>

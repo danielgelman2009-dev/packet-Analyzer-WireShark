@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Packet Analyzer</title>
+<style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Heebo', sans-serif;
+      background: linear-gradient(180deg, #4a90e2 0%, #357abd 50%, #1e3a5f 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-wrapper {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+    .login-icon-circle {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 40px;
+      font-size: 50px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+    .login-title {
+      font-size: 2rem;
+      color: #ffffff;
+      font-weight: 400;
+      letter-spacing: 1px;
+      margin-bottom: 50px;
+    }
+    .form-group {
+      margin-bottom: 30px;
+      position: relative;
+    }
+    .input-field {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+      padding: 15px 0;
+      padding-right: 40px;
+      font-size: 1.1rem;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .input-field:focus {
+      border-bottom-color: #ffffff;
+    }
+    .input-icon {
+      position: absolute;
+      left: 0;
+      bottom: 15px;
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 25px 0 35px 0;
+      font-size: 0.9rem;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #ffffff;
+    }
+    .forgot-password {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .forgot-password:hover {
+      color: #ffffff;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 25px;
+    }
+    .login-btn:hover {
+      background: linear-gradient(135deg, #2d5a8c 0%, #3d7aac 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    .login-btn:active {
+      transform: scale(0.98);
+    }
+    .signup-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+    }
+    .signup-link {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .signup-link:hover {
+      color: #e0e0e0;
+      text-decoration: underline;
+    }
+    .status-alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+      animation: slideDown 0.3s ease;
+    }
+    .status-alert.show {
+      display: block;
+    }
+    .status-alert.success {
+      background-color: rgba(76, 175, 80, 0.2);
+      color: #c8e6c9;
+      border: 1px solid rgba(76, 175, 80, 0.5);
+    }
+    .status-alert.error {
+      background-color: rgba(244, 67, 54, 0.2);
+      color: #ef9a9a;
+      border: 1px solid rgba(244, 67, 54, 0.5);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @media (max-width: 600px) {
+      .login-title {
+        font-size: 1.5rem;
+        letter-spacing: 1px;
+        margin-bottom: 35px;
+      }
+      .login-icon-circle {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 30px;
+        font-size: 40px;
+      }
+      .form-group {
+        margin-bottom: 25px;
+      }
+      .input-field {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="login-wrapper">
+  <h2 style="font-size: 1.3rem;color: #ffffff;margin-bottom: 5px;font-weight: 400;letter-spacing: 1px;">Packet Analyzer</h2>
+  <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.95rem; margin-bottom: 30px;">כלי לניתוח חבילות רשת בזמן אמת</p>
+<h1 class="login-title">התחברות למערכת</h1>
+<div class="status-alert" id="statusAlert"></div>
+<form id="loginForm">
+<div class="form-group">
+<span class="input-icon">✉️</span>
+<input class="input-field" id="emailInput" placeholder="כתובת דוא״ל" required="" type="email"/>
+</div>
+<div class="form-group">
+<span class="input-icon">🔒</span>
+<input class="input-field" id="passwordInput" placeholder="סיסמה" required="" type="password"/>
+</div>
+<div class="form-options">
+<label class="checkbox-label">
+<input id="rememberMe" type="checkbox"/>
+<span>זכור אותי</span>
+</label>
+<a class="forgot-password" href="#">שכחת את הסיסמה?</a>
+</div>
+<button class="login-btn" type="submit">התחברות</button>
+<p class="signup-text">
+      אין לך חשבון? <a class="signup-link" href="SignUp.html">הירשם כאן</a>
+</p>
+</form>
+</div>
+<script>
+  // אם הדף נפתח ישירות מהקובץ ולא דרך השרת - עוברים לשרת
+  if (location.origin !== 'http://localhost:5000') location.replace('http://localhost:5000/Main.html');
+
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const statusAlert = document.getElementById('statusAlert');
+
+  // Already logged in (e.g. "remember me") → go straight to the dashboard
+  fetch('/api/me').then(res => {
+    if (res.ok) window.location.href = 'Dashboard.html';
+  });
+  function showAlert(message, isSuccess) {
+    statusAlert.textContent = message;
+    statusAlert.className = 'status-alert show ' + (isSuccess ? 'success' : 'error');
+    setTimeout(() => {
+      statusAlert.classList.remove('show');
+    }, 3000);
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) {
+      showAlert('❌ אנא מלא את כל השדות', false);
+      return;
+    }
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, rememberMe: document.getElementById('rememberMe').checked })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showAlert('✅ ' + data.message + ', ' + data.fullName, true);
+        setTimeout(() => {
+          window.location.href = 'Dashboard.html';
+        }, 1000);
+      } else {
+        showAlert('❌ ' + data.message, false);
+      }
+    } catch {
+      showAlert('❌ אין חיבור לשרת', false);
+    }
+  });
+</script>
+</body></html>
