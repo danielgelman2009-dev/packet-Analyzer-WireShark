@@ -9,16 +9,16 @@
 
 ## חלק א׳ — הקוד (ב-Visual Studio)
 
-ב-Solution Explorer → תיקייה **`Network`**. להראות לפי הסדר של השכבות:
+ב-Solution Explorer → התיקיות **`Shared/Network`** (משותף), **`Server/Network`** (שרת) ו-**`Client/Network`** (לקוח). להראות לפי הסדר של השכבות:
 
-### 1. Windows API — `Network/WinSock.cs`
+### 1. Windows API — `Shared/Network/WinSock.cs`
 - שורות 35 והלאה: `[DllImport("ws2_32.dll")]` — כל פונקציות הרשת של Windows:
   `socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `sendto`, `recvfrom`, `closesocket`.
 - שורות 11–14: הקבועים של הפרוטוקול — `SOCK_STREAM` + `IPPROTO_TCP` מול `SOCK_DGRAM` + `IPPROTO_UDP`.
 
 > "לא השתמשתי במחלקת ה-Socket המוכנה של ‎.NET — אני קורא ישירות ל-API של Windows."
 
-### 2. My Socket — `Network/MySocket.cs`
+### 2. My Socket — `Shared/Network/MySocket.cs`
 | שורה | מה להראות |
 |---|---|
 | 6 | `enum SocketProtocol { Tcp, Udp }` |
@@ -33,24 +33,24 @@
 | 227 | `Close` |
 | 242 | `MakeAddress` — IP עם `InetPtonW`, Port עם `htons` |
 
-### 3. Protocol — `Network/Protocol.cs`
+### 3. Protocol — `Shared/Network/Protocol.cs`
 - שורה 28: `Send` — כל הודעה = **4 בתים של אורך** + JSON.
 - שורה 38: `Receive` — קורא 4 בתים, ואז בדיוק את האורך.
 - שורה 57: `SendDatagram` — ב-UDP אין צורך באורך (Datagram = הודעה שלמה).
 
 > "TCP לא שומר גבולות בין הודעות, ולכן הגדרתי פרוטוקול עם כותרת אורך."
 
-### 4. Server — `Network/SocketServer.cs`
+### 4. Server — `Server/Network/SocketServer.cs`
 - שורות 15–17: **IP + Ports** — `127.0.0.1`, TCP `5050`, UDP `5051`.
 - שורה 39: `AcceptLoop` — מקבל לקוחות TCP, **Thread לכל לקוח**.
 - שורה 89: `UdpLoop` — מקבל Datagrams ועונה לכתובת של השולח.
 - שורה 197: `HandleRequest` — הפקודות (`LOGIN`, `STATS`, `PACKETS`, `USERS`...).
 
-### 5. Client — `Network/SocketClient.cs`
+### 5. Client — `Client/Network/SocketClient.cs`
 - שורות 30–35: הלקוח שואל **IP, Protocol, Port**.
 - `RunTcp` / `RunUdp` — שני מצבי העבודה.
 
-### 6. החיבור לפרויקט — `Program.cs`
+### 6. החיבור לפרויקט — `Server/Program.cs`
 - שורה 10: הרצה כלקוח (`client`).
 - שורה 61: `AddHostedService<SocketServer>()` — שרת הסוקט עולה יחד עם השרת.
 

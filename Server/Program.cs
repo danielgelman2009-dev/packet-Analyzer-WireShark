@@ -88,9 +88,9 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
-// Serve the pages from the project folder; "/" opens Main.html.
+// Serve the client's pages from Client/Web; "/" opens Main.html.
 // Only .html files are served, so DATA.GRIP and the source code can't be downloaded.
-var pages = new PhysicalFileProvider(app.Environment.ContentRootPath);
+var pages = new PhysicalFileProvider(Path.Combine(app.Environment.ContentRootPath, "Client", "Web"));
 var htmlOnly = new FileExtensionContentTypeProvider();
 htmlOnly.Mappings.Clear();
 htmlOnly.Mappings[".html"] = "text/html";

@@ -29,9 +29,9 @@ Windows Sockets (Winsock — הספרייה `ws2_32.dll`) בעזרת P/Invoke.
 ```
 Application
      ↓
-MySocket            (Network/MySocket.cs)
+MySocket            (Shared/Network/MySocket.cs)
      ↓
-Windows API         (Network/WinSock.cs → ws2_32.dll)
+Windows API         (Shared/Network/WinSock.cs → ws2_32.dll)
      ↓
 TCP
      ↓
@@ -178,7 +178,7 @@ TCP מעביר **זרם של בתים** בלי גבולות בין הודעות 
 ```
 
 הצד המקבל קורא בדיוק 4 בתים, מבין מהם את האורך, ואז קורא בדיוק את מספר הבתים הזה.
-(`Network/Protocol.cs`)
+(`Shared/Network/Protocol.cs`)
 
 ב-**UDP** אין צורך בכותרת האורך: UDP שומר על גבולות ההודעה — Datagram אחד = הודעה אחת שלמה.
 
@@ -212,13 +212,13 @@ TCP מעביר **זרם של בתים** בלי גבולות בין הודעות 
 ## המבנה שנבחר בפרויקט
 
 ```
-Client              Network/SocketClient.cs
+Client              Client/Network/SocketClient.cs
    ↓
-Protocol            Network/Protocol.cs
+Protocol            Shared/Network/Protocol.cs
    ↓
-MySocket            Network/MySocket.cs
+MySocket            Shared/Network/MySocket.cs
    ↓
-Windows API         Network/WinSock.cs → ws2_32.dll
+Windows API         Shared/Network/WinSock.cs → ws2_32.dll
    ↓
 TCP
    ↓
@@ -226,13 +226,13 @@ Network
    ↓
 TCP
    ↓
-Windows API         Network/WinSock.cs → ws2_32.dll
+Windows API         Shared/Network/WinSock.cs → ws2_32.dll
    ↓
-MySocket            Network/MySocket.cs
+MySocket            Shared/Network/MySocket.cs
    ↓
-Protocol            Network/Protocol.cs
+Protocol            Shared/Network/Protocol.cs
    ↓
-Server              Network/SocketServer.cs → DATA.GRIP
+Server              Server/Network/SocketServer.cs → DATA.GRIP
 ```
 
 - **השרת** (`SocketServer`) רץ בתוך תהליך השרת של הפרויקט ומאזין ב-`127.0.0.1:5050` (TCP)
