@@ -18,6 +18,8 @@ DatabaseManager.Initialize();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://localhost:5000");
+// Secrets (the site's email password) live outside the project folder - see EmailService.cs
+builder.Configuration.AddUserSecrets<Program>(optional: true);
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -59,8 +61,10 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddSingleton<CaptureService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<CaptureService>());
 builder.Services.AddHostedService<SocketServer>();
+builder.Services.AddSingleton<EmailService>();
 
 var app = builder.Build();
+app.Services.GetRequiredService<EmailService>(); // logs at startup whether email is configured
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -92,11 +96,18 @@ htmlOnly.Mappings.Clear();
 htmlOnly.Mappings[".html"] = "text/html";
 
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = pages, DefaultFileNames = { "Main.html" } });
-app.UseStaticFiles(new StaticFileOptions { FileProvider = pages, ContentTypeProvider = htmlOnly });
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = pages,
+    ContentTypeProvider = htmlOnly,
+    // Make the browser check for a newer version every time (it gets a quick 304 if nothing changed),
+    // so a page that was updated never shows up stale from the browser cache
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
+});
 
 // ==================== Users ====================
 
-app.MapPost("/api/register", (RegisterRequest req) =>
+app.MapPost("/api/register", (RegisterRequest req, EmailService mailer) =>
 {
     if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email))
         return Results.BadRequest(new { message = "אנא מלא את כל השדות" });
@@ -127,6 +138,7 @@ app.MapPost("/api/register", (RegisterRequest req) =>
         return Results.Conflict(new { message = "כתובת הדוא״ל כבר רשומה במערכת" });
     }
 
+    mailer.SendWelcomeInBackground(email, req.FullName.Trim());
     return Results.Ok(new { message = "ההרשמה בוצעה בהצלחה" });
 });
 
@@ -219,6 +231,40 @@ app.MapPost("/api/capture/stop", (CaptureService capture, ClaimsPrincipal user) 
 }).RequireAuthorization();
 
 // ==================== Packets ====================
+
+// The logged-in user's own capture sessions ("My captures" in the dashboard)
+app.MapGet("/api/sessions", (ClaimsPrincipal user, CaptureService capture) =>
+{
+    var status = capture.Status;
+    using var conn = DatabaseManager.Open();
+    var cmd = conn.CreateCommand();
+    cmd.CommandText = """
+        SELECT id, device, filter, started_at, stopped_at, packet_count, note
+        FROM capture_sessions WHERE user_id = $u
+        ORDER BY id DESC
+        """;
+    cmd.Parameters.AddWithValue("$u", UserId(user));
+
+    var sessions = new List<object>();
+    using var r = cmd.ExecuteReader();
+    while (r.Read())
+    {
+        var id = r.GetInt64(0);
+        var running = status.Running && status.SessionId == id;
+        sessions.Add(new
+        {
+            id,
+            device = r.GetString(1),
+            filter = r.IsDBNull(2) ? null : r.GetString(2),
+            startedAt = r.GetString(3),
+            stoppedAt = r.IsDBNull(4) ? null : r.GetString(4),
+            packets = running ? status.Captured : r.GetInt64(5),
+            note = r.IsDBNull(6) ? null : r.GetString(6),
+            running,
+        });
+    }
+    return Results.Ok(sessions);
+}).RequireAuthorization();
 
 // The dashboard shows the user's latest capture session; afterId lets it poll only for new rows.
 // Regular users can only see their own sessions, admins can see every session.

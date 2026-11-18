@@ -12,8 +12,11 @@ public static class PacketParser
         [20] = "FTP-DATA", [21] = "FTP", [22] = "SSH", [23] = "TELNET", [25] = "SMTP",
         [53] = "DNS", [67] = "DHCP", [68] = "DHCP", [80] = "HTTP", [110] = "POP3",
         [123] = "NTP", [137] = "NBNS", [143] = "IMAP", [443] = "TLS", [445] = "SMB",
-        [1900] = "SSDP", [3389] = "RDP", [5353] = "MDNS", [8080] = "HTTP",
+        [1900] = "SSDP", [3389] = "RDP", [5353] = "MDNS", [5355] = "LLMNR", [8080] = "HTTP",
     };
+
+    // Protocols that use the DNS message format (MDNS/LLMNR are DNS for the local network).
+    private static readonly HashSet<string> DnsFormat = ["DNS", "MDNS", "LLMNR"];
 
     // PacketDotNet parses lazily, so a truncated packet can throw on any property access,
     // not only in ParsePacket. Never let that escape into the capture thread.
@@ -56,16 +59,20 @@ public static class PacketParser
             if (tcp.Push) flags.Add("PSH");
             if (tcp.Finished) flags.Add("FIN");
             if (tcp.Reset) flags.Add("RST");
-            var info = $"{tcp.SourcePort} → {tcp.DestinationPort} [{string.Join(", ", flags)}] Len={tcp.PayloadData?.Length ?? 0}";
-            return new ParsedPacket(AppProtocol(tcp.SourcePort, tcp.DestinationPort) ?? "TCP",
-                src, dst, tcp.SourcePort, tcp.DestinationPort, info);
+            var protocol = AppProtocol(tcp.SourcePort, tcp.DestinationPort) ?? "TCP";
+            var info = DnsFormat.Contains(protocol) && DnsParser.TryParseTcp(tcp.PayloadData) is { } dns
+                ? dns.Summary()
+                : $"{tcp.SourcePort} → {tcp.DestinationPort} [{string.Join(", ", flags)}] Len={tcp.PayloadData?.Length ?? 0}";
+            return new ParsedPacket(protocol, src, dst, tcp.SourcePort, tcp.DestinationPort, info);
         }
 
         if (ip.Extract<UdpPacket>() is { } udp)
         {
-            var info = $"{udp.SourcePort} → {udp.DestinationPort} Len={udp.PayloadData?.Length ?? 0}";
-            return new ParsedPacket(AppProtocol(udp.SourcePort, udp.DestinationPort) ?? "UDP",
-                src, dst, udp.SourcePort, udp.DestinationPort, info);
+            var protocol = AppProtocol(udp.SourcePort, udp.DestinationPort) ?? "UDP";
+            var info = DnsFormat.Contains(protocol) && DnsParser.TryParse(udp.PayloadData) is { } dns
+                ? dns.Summary()
+                : $"{udp.SourcePort} → {udp.DestinationPort} Len={udp.PayloadData?.Length ?? 0}";
+            return new ParsedPacket(protocol, src, dst, udp.SourcePort, udp.DestinationPort, info);
         }
 
         if (ip.Extract<IcmpV4Packet>() is { } icmp)
