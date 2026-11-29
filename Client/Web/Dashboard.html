@@ -7,371 +7,167 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="stylesheet" href="app.css"/>
 <style>
-  :root {
-    --font: 'Rubik', 'Segoe UI', sans-serif;
-    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
-
-    --bg: #eef2f9;
-    --card: #ffffff;
-    --border: #e2e7f1;
-    --text: #141a2e;
-    --muted: #64708a;
-
-    --sidebar-top: #141a2e;
-    --sidebar-bottom: #1f2547;
-    --sidebar-text: #b9c2dc;
-
-    --accent: #2f6bff;
-    --accent-dark: #1f4fd8;
-    --accent-soft: #e6efff;
-    --accent-glow: rgba(47, 107, 255, 0.45);
-    --grad: linear-gradient(135deg, #2f6bff 0%, #00c6ff 100%);
-
-    --success: #10b981;
-    --success-soft: #dcfaee;
-    --success-grad: linear-gradient(135deg, #22d47e 0%, #10b981 100%);
-    --danger: #f43f5e;
-    --danger-soft: #ffe8ec;
-    --danger-grad: linear-gradient(135deg, #ff6b6b 0%, #f43f5e 100%);
-
-    --shadow-sm: 0 1px 2px rgba(20, 26, 46, 0.06), 0 2px 6px rgba(20, 26, 46, 0.05);
-    --shadow-md: 0 1px 2px rgba(20, 26, 46, 0.05), 0 12px 32px -12px rgba(20, 26, 46, 0.18);
-    --shadow-lg: 0 2px 4px rgba(20, 26, 46, 0.06), 0 24px 56px -16px rgba(20, 26, 46, 0.32);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: var(--font);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(47, 107, 255, 0.12), transparent 42%),
-      radial-gradient(circle at 0% 100%, rgba(0, 198, 255, 0.12), transparent 45%),
-      var(--bg);
-    background-attachment: fixed;
-  }
-
-  /* ==================== סרגל צד ==================== */
-  .sidebar {
-    width: 252px;
-    flex-shrink: 0;
-    background: linear-gradient(180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 100%);
-    color: var(--sidebar-text);
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    box-shadow: -8px 0 32px -12px rgba(20, 26, 46, 0.45);
-    z-index: 6;
-  }
-  .logo { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-  .logo-mark {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: var(--grad); color: #ffffff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 1rem; letter-spacing: 0.5px;
-    box-shadow: 0 8px 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  .logo-text { line-height: 1.25; }
-  .logo-text strong { color: #fff; display: block; font-size: 1.02rem; font-weight: 700; }
-  .logo-text span { font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  nav { padding: 18px 12px; flex: 1; overflow-y: auto; }
-  .nav-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; color: #6b7699; padding: 12px 10px 6px; }
-  .nav-link {
-    display: flex; align-items: center; gap: 10px;
-    padding: 11px 12px; border-radius: 10px;
-    color: var(--sidebar-text); text-decoration: none;
-    font-size: 0.94rem; font-weight: 500; margin-bottom: 3px;
-    transition: background 0.15s, color 0.15s, transform 0.15s;
-  }
-  .nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; transform: translateX(-2px); }
-  .nav-link.active {
-    background: var(--grad); color: #fff; font-weight: 600;
-    box-shadow: 0 10px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-  .nav-link .icon { width: 20px; text-align: center; }
-  .side-user { padding: 16px 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.85rem; }
-  .side-user .name { color: #fff; font-weight: 600; }
-  .side-user .email { color: #8590b0; font-size: 0.78rem; margin: 2px 0 12px; direction: ltr; text-align: right; font-family: var(--mono); }
-
-  /* ==================== תוכן ==================== */
-  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .topbar {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(226, 231, 241, 0.8);
-    box-shadow: 0 8px 24px -16px rgba(20, 26, 46, 0.25);
-    padding: 18px 28px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; z-index: 5;
-  }
-  .topbar h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; }
-  .topbar .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
-  .live-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 14px; border-radius: 999px;
-    font-size: 0.8rem; font-weight: 600;
-    background: #fff; color: var(--muted);
-    box-shadow: var(--shadow-sm);
-    white-space: nowrap;
-  }
-  .live-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #a3acc2; }
-  .live-pill.on { background: var(--success-soft); color: #047857; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 6px 16px -6px rgba(16, 185, 129, 0.5); }
-  .live-pill.on .dot { background: var(--success); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity: 0.3; } }
-
-  main { padding: 26px 28px; }
-  section { display: none; }
-  section.active { display: block; animation: fadeUp 0.25s ease; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-  .card {
-    background: var(--card);
-    border: 1px solid rgba(226, 231, 241, 0.9);
-    border-radius: 16px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow-md);
-  }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  .card-head h2 { font-size: 1.05rem; font-weight: 700; }
-
-  .alert {
-    display: none; padding: 13px 18px; border-radius: 12px; margin-bottom: 22px;
-    font-size: 0.9rem; font-weight: 500;
-    background: linear-gradient(90deg, #fff 0%, var(--danger-soft) 100%);
-    color: #be123c; border: 1px solid #fecdd6; border-right: 4px solid var(--danger);
-    box-shadow: 0 8px 20px -12px rgba(244, 63, 94, 0.45);
-  }
-  .alert.show { display: block; }
-
   /* ==================== שליטה בלכידה ==================== */
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-  .field { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 200px; }
-  .field label { font-size: 0.82rem; font-weight: 600; color: #3a4562; }
-  .capture-status { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 500; color: var(--muted); padding-bottom: 10px; }
-  .capture-status .dot { width: 10px; height: 10px; border-radius: 50%; background: #a3acc2; }
-  .capture-status .dot.live { background: var(--success); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18), 0 0 12px var(--success); animation: pulse 1.2s infinite; }
+  .controls .field { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 200px; }
+  .controls .field label { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+  .capture-status { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; font-size: 0.84rem; color: var(--muted); }
+  .capture-status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); }
+  .capture-status .dot.live { background: var(--success); box-shadow: 0 0 0 4px rgba(var(--success-rgb), 0.18), 0 0 12px var(--success); animation: pulse 1.2s infinite; }
 
-  /* ==================== כרטיסי נתונים ==================== */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-bottom: 22px; }
-  .kpi {
-    background: var(--card); border: 1px solid rgba(226, 231, 241, 0.9); border-radius: 16px;
-    padding: 18px; display: flex; gap: 14px; align-items: center;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  /* ==================== שתי עמודות: (שליטה + פקטות) | נתוני הסשן ==================== */
+  .live-grid {
+    display: grid; gap: 20px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "controls stats" "packets stats";
   }
-  .kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-  .kpi-icon {
-    width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
-    background: var(--accent-soft);
-  }
-  .kpi:nth-child(1) .kpi-icon { background: linear-gradient(135deg, #2f6bff, #00c6ff); box-shadow: 0 8px 18px -6px rgba(47, 107, 255, 0.55); }
-  .kpi:nth-child(2) .kpi-icon { background: linear-gradient(135deg, #8b5cf6, #ec4899); box-shadow: 0 8px 18px -6px rgba(139, 92, 246, 0.55); }
-  .kpi-icon .proto-dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.8), 0 4px 12px -2px rgba(20, 26, 46, 0.35); }
-  .kpi .label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-  .kpi .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+  .live-grid > .card { margin-bottom: 0; }
+  #controlsCard { grid-area: controls; }
+  .packets { grid-area: packets; }
+  .stats-col { grid-area: stats; }
+  .stats-col .card-head { margin-bottom: 14px; min-height: 38px; }
+  .stats-col .kpis { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 0; }
 
-  /* ==================== טבלאות ==================== */
-  .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 12px; max-height: 60vh; box-shadow: inset 0 1px 3px rgba(20, 26, 46, 0.04); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th {
-    background: linear-gradient(180deg, #f8faff 0%, #eff3fb 100%);
-    color: #56617d; font-weight: 600; font-size: 0.8rem; text-align: right;
-    padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
-    position: sticky; top: 0; z-index: 1;
+  /* Live page on a computer screen: the page itself doesn't scroll — only the packet list does */
+  @media (min-width: 1200px) and (min-height: 600px) {
+    body.no-scroll { height: 100vh; overflow: hidden; }
+    body.no-scroll .content { height: 100vh; }
+    body.no-scroll main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 20px; }
+    body.no-scroll #live.active { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    body.no-scroll .live-grid { flex: 1; min-height: 0; }
+    body.no-scroll .packets { align-self: stretch; min-height: 0; display: flex; flex-direction: column; }
+    body.no-scroll .packets .table-wrap { flex: 1; min-height: 0; max-height: none; }
+    body.no-scroll .stats-col { align-self: stretch; min-height: 0; overflow-y: auto; }
   }
-  td { padding: 10px 10px; border-bottom: 1px solid #edf0f7; white-space: nowrap; vertical-align: middle; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr { transition: background 0.12s; }
-  tbody tr:hover td { background: #f5f8ff; }
+
+  /* Narrow screens: one column (controls, stats, packets) with normal page scrolling */
+  @media (max-width: 1199px) {
+    .live-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "controls" "stats" "packets"; }
+    .stats-col .kpis { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  }
+
+  /* ==================== טבלת פקטות ==================== */
   .packets table, .packets .table-wrap { direction: ltr; }
-  .packets td.addr { white-space: normal; overflow-wrap: anywhere; min-width: 150px; }
-  .packets th, .packets td { text-align: left; }
-  .packets td { font-family: var(--mono); font-size: 0.8rem; }
+  .packets .table-wrap { max-height: 70vh; }
+  .packets td { font-family: var(--mono); font-size: 0.78rem; }
+  .packets td:first-child { color: var(--dim); }
+  .packets td.addr { white-space: normal; overflow-wrap: anywhere; min-width: 170px; }
+  .packets td.info { white-space: normal; min-width: 240px; color: var(--text); }
   .packets tbody tr { cursor: pointer; }
   .packets tbody tr.selected td { background: var(--accent-soft); }
   .packets tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-  td.info { white-space: normal; min-width: 260px; }
-  .ltr { direction: ltr; text-align: right; font-family: var(--mono); font-size: 0.8rem; }
-  .muted { color: var(--muted); }
-  .empty { text-align: center !important; padding: 36px !important; color: var(--muted); font-family: var(--font) !important; direction: rtl; }
-
-  .proto {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3px; color: #fff; background: #6b7280;
-    font-family: var(--font);
-    box-shadow: 0 3px 8px -2px rgba(20, 26, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-  .badge.live { background: var(--success-soft); color: #047857; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-  .badge.viewing { background: var(--grad); color: #fff; box-shadow: 0 4px 12px -4px var(--accent-glow); }
-
-  /* ==================== כפתורים וטפסים ==================== */
-  .btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 10px 18px; border-radius: 10px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
-    font-size: 0.88rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; text-decoration: none; white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(20, 26, 46, 0.08), 0 4px 12px -4px rgba(20, 26, 46, 0.16);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s, filter 0.15s;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(20, 26, 46, 0.08), 0 10px 22px -8px rgba(20, 26, 46, 0.28); }
-  .btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(20, 26, 46, 0.12); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; filter: saturate(0.6); }
-  .btn.primary {
-    background: var(--grad); border-color: transparent; color: #fff;
-    box-shadow: 0 8px 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-  .btn.primary:hover { filter: brightness(1.06); box-shadow: 0 12px 28px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
-  .btn.success {
-    background: var(--success-grad); border-color: transparent; color: #fff;
-    box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-  .btn.success:hover { filter: brightness(1.06); box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
-  .btn.danger { color: var(--danger); border-color: #fecdd6; box-shadow: 0 1px 2px rgba(244, 63, 94, 0.1), 0 6px 14px -6px rgba(244, 63, 94, 0.35); }
-  .btn.danger:hover { background: var(--danger-soft); }
-  .btn.sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-  .btn.dark {
-    background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); color: #fff;
-    width: 100%; justify-content: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  }
-  .btn.dark:hover { background: rgba(255, 255, 255, 0.14); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6); }
-
-  input, select {
-    font-family: inherit; font-size: 0.9rem;
-    padding: 10px 13px; border: 1px solid var(--border); border-radius: 10px;
-    background: #fff; color: var(--text);
-    box-shadow: inset 0 1px 2px rgba(20, 26, 46, 0.06);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), inset 0 1px 2px rgba(20, 26, 46, 0.06); }
-  input:disabled, select:disabled { background: #f4f6fb; color: var(--muted); box-shadow: none; }
-  input[dir="ltr"] { text-align: left; font-family: var(--mono); font-size: 0.85rem; }
-
-  /* ==================== חלון תוכן פקטה ==================== */
-  dialog {
-    border: none; border-radius: 18px; padding: 0;
-    width: min(760px, calc(100vw - 32px));
-    box-shadow: 0 30px 80px -20px rgba(20, 26, 46, 0.55);
-    margin: auto;
-  }
-  dialog::backdrop { background: rgba(20, 26, 46, 0.5); backdrop-filter: blur(3px); }
-  .dlg-head { padding: 18px 22px; border-bottom: 1px solid var(--border); font-weight: 700; }
-  .dlg-head .accent-bar { width: 5px; height: 20px; background: var(--grad); border-radius: 3px; margin-left: 10px; display: inline-block; vertical-align: middle; box-shadow: 0 0 10px var(--accent-glow); }
-  .dlg-body { padding: 18px 22px; }
-  .dlg-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: #f8faff; }
-  pre.hex {
-    direction: ltr; text-align: left;
-    font-family: var(--mono); font-size: 0.8rem; line-height: 1.6;
-    background: linear-gradient(160deg, #141a2e 0%, #1f2547 100%); color: #c7d7ff;
-    padding: 16px; border-radius: 12px;
-    max-height: 60vh; overflow: auto;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
-  }
-
-  .toast {
-    position: fixed; bottom: 24px; left: 24px; z-index: 50;
-    padding: 13px 20px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
-    transform: translateY(140px); transition: transform 0.25s ease;
-  }
-  .toast.show { transform: translateY(0); }
-  .toast.ok { background: var(--success-grad); color: #fff; box-shadow: 0 14px 30px -10px rgba(16, 185, 129, 0.65); }
-  .toast.err { background: var(--danger-grad); color: #fff; box-shadow: 0 14px 30px -10px rgba(244, 63, 94, 0.65); }
-
-  @media (max-width: 900px) {
-    body { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; position: static; }
-    nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
-    .nav-label { display: none; }
-    .nav-link:hover { transform: none; }
-    .side-user { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; }
-    .side-user .email { display: none; }
-    .side-user .btn.dark { width: auto; }
-    main, .topbar { padding-left: 16px; padding-right: 16px; }
-    .topbar { position: static; }
-  }
+  .head-tools { display: flex; gap: 8px; align-items: center; }
 </style>
 </head>
-<body>
+<body class="app">
 
 <aside class="sidebar">
-  <div class="logo">
+  <div class="brand">
     <div class="logo-mark">PA</div>
-    <div class="logo-text"><strong>Packet Analyzer</strong><span>DASHBOARD</span></div>
+    <div class="brand-text"><strong>PACKET ANALYZER</strong><span>DASHBOARD</span></div>
+  </div>
+  <div class="side-action">
+    <button class="btn primary block" id="newCaptureBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      לכידה חדשה
+    </button>
   </div>
   <nav>
     <div class="nav-label">לכידה</div>
-    <a class="nav-link" href="#live" data-section="live"><span class="icon">📡</span>לכידה חיה</a>
-    <a class="nav-link" href="#sessions" data-section="sessions"><span class="icon">🗂️</span>הלכידות שלי</a>
+    <a class="nav-link" href="#live" data-section="live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+      לכידה חיה
+    </a>
+    <a class="nav-link" href="#sessions" data-section="sessions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      הלכידות שלי
+    </a>
     <div id="adminNav" style="display: none;">
       <div class="nav-label">מנהל</div>
-      <a class="nav-link" href="Admin.html"><span class="icon">⚙️</span>פאנל ניהול</a>
+      <a class="nav-link" href="Admin.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        פאנל ניהול
+      </a>
     </div>
   </nav>
   <div class="side-user">
-    <div class="name" id="meName"></div>
-    <div class="email" id="meEmail"></div>
-    <button class="btn dark" id="logoutBtn">התנתקות</button>
+    <div class="avatar" id="meAvatar"></div>
+    <div class="who">
+      <div class="name" id="meName"></div>
+      <div class="email" id="meEmail"></div>
+    </div>
+    <button class="icon-btn" id="logoutBtn" title="התנתקות" aria-label="התנתקות">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+    </button>
   </div>
 </aside>
 
 <div class="content">
-  <div class="topbar">
-    <div>
-      <h1 id="pageTitle">לכידה חיה</h1>
-      <div class="sub" id="pageSub"></div>
+  <header class="topbar">
+    <h1 class="site-title" id="pageTitle">לכידה חיה</h1>
+    <div class="top-right">
+      <div class="chip clock" id="clock"></div>
+      <div class="chip live-pill" id="livePill"><span class="dot"></span><span id="livePillText">אין לכידה פעילה</span></div>
     </div>
-    <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillText">אין לכידה פעילה</span></div>
-  </div>
+  </header>
 
   <main>
     <div class="alert" id="alert"></div>
 
     <!-- ==================== לכידה חיה ==================== -->
     <section id="live">
-      <div class="card">
-        <div class="card-head"><h2>שליטה בלכידה</h2></div>
-        <div class="controls">
-          <div class="field">
-            <label for="deviceSelect">כרטיס רשת</label>
-            <select id="deviceSelect"><option>טוען...</option></select>
+      <div class="live-grid">
+        <div class="card" id="controlsCard">
+          <div class="card-head"><h2>שליטה בלכידה</h2><span class="hint">בחר כרטיס רשת, פילטר (לא חובה) ולחץ "התחל לכידה"</span></div>
+          <div class="controls">
+            <div class="field">
+              <label for="deviceSelect">כרטיס רשת</label>
+              <select id="deviceSelect"><option>טוען...</option></select>
+            </div>
+            <div class="field">
+              <label for="filterInput">פילטר (BPF, אופציונלי)</label>
+              <input id="filterInput" dir="ltr" placeholder="tcp port 443"/>
+            </div>
+            <button class="btn primary" id="startBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>
+              התחל לכידה
+            </button>
+            <button class="btn danger" id="stopBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              עצור
+            </button>
+            <div class="capture-status"><div class="dot" id="statusDot"></div><span id="statusText">לא פעיל</span></div>
           </div>
-          <div class="field">
-            <label for="filterInput">פילטר (BPF, אופציונלי)</label>
-            <input id="filterInput" dir="ltr" placeholder="tcp port 443"/>
-          </div>
-          <button class="btn success" id="startBtn" disabled>▶ התחל לכידה</button>
-          <button class="btn danger" id="stopBtn" disabled>■ עצור</button>
-          <div class="capture-status"><div class="dot" id="statusDot"></div><span id="statusText">לא פעיל</span></div>
         </div>
-      </div>
 
-      <div class="kpis" id="kpis"></div>
-
-      <div class="card packets">
-        <div class="card-head">
-          <h2 id="tableTitle">פקטות (סשן אחרון)</h2>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button class="btn sm" id="backToLatestBtn" style="display: none;">⟲ חזרה לסשן האחרון</button>
-            <select id="protocolFilter"><option value="">כל הפרוטוקולים</option></select>
+        <div class="card packets">
+          <div class="card-head">
+            <h2 id="tableTitle">פקטות (סשן אחרון)</h2>
+            <div class="head-tools">
+              <button class="btn sm" id="backToLatestBtn" style="display: none;">⟲ חזרה לסשן האחרון</button>
+              <select id="protocolFilter"><option value="">כל הפרוטוקולים</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr>
+              </thead>
+              <tbody id="packetRows">
+                <tr><td colspan="7" class="empty">אין עדיין פקטות. בחר כרטיס רשת ולחץ "התחל לכידה".</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr>
-            </thead>
-            <tbody id="packetRows">
-              <tr><td colspan="7" class="empty">אין עדיין פקטות. בחר כרטיס רשת ולחץ "התחל לכידה".</td></tr>
-            </tbody>
-          </table>
-        </div>
+
+        <aside class="stats-col">
+          <div class="card-head"><h2>נתוני הסשן</h2><span class="hint" id="statsHint"></span></div>
+          <div class="kpis" id="kpis"></div>
+        </aside>
       </div>
     </section>
 
@@ -390,8 +186,8 @@
 </div>
 
 <!-- ==================== חלון: תוכן פקטה ==================== -->
-<dialog id="hexDialog">
-  <div class="dlg-head"><span class="accent-bar"></span><span id="hexTitle"></span></div>
+<dialog id="hexDialog" class="wide">
+  <div class="dlg-head"><span><span class="accent-bar"></span><span id="hexTitle"></span></span></div>
   <div class="dlg-body"><pre class="hex" id="hexDump"></pre></div>
   <div class="dlg-foot"><button class="btn" type="button" id="closeHex">סגירה</button></div>
 </dialog>
@@ -403,13 +199,17 @@
   if (location.origin !== 'http://localhost:5000') location.replace('http://localhost:5000/Dashboard.html' + location.search + location.hash);
 
   const MAX_ROWS = 500;
+  const SPARK_LEN = 16;
   const PROTOCOL_COLORS = {
-    TCP: '#5c6bc0', UDP: '#00897b', TLS: '#7b1fa2', HTTP: '#2e7d32', DNS: '#f9a825',
-    ARP: '#ef6c00', ICMP: '#c62828', ICMPV6: '#c62828', DHCP: '#6d4c41', SSDP: '#546e7a', MDNS: '#795548'
+    TCP: '#818cf8', UDP: '#2dd4bf', TLS: '#c084fc', HTTP: '#4ade80', DNS: '#facc15',
+    ARP: '#fb923c', ICMP: '#f87171', ICMPV6: '#f87171', DHCP: '#d4a373', SSDP: '#94a3b8',
+    MDNS: '#e9c46a', LLMNR: '#e9c46a', NBNS: '#a8a29e', NTP: '#67e8f9', SSH: '#60a5fa', SMB: '#f472b6'
   };
-  const SECTIONS = {
-    live: ['לכידה חיה', 'לכידת פקטות מכרטיס הרשת וצפייה בהן בזמן אמת'],
-    sessions: ['הלכידות שלי', 'כל הלכידות שביצעת — לחץ על "הצג" כדי לראות את הפקטות שלהן']
+  // The big title in the middle of the top bar, per page
+  const SECTIONS = { live: 'לכידה חיה', sessions: 'הלכידות שלי' };
+  const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const ICON = {
+    eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
   };
 
   const $ = id => document.getElementById(id);
@@ -420,6 +220,8 @@
   let me = null;
   let knownProtocols = new Set();
   let devicesLoaded = false;
+  let deviceNames = {};
+  let rates = null;   // history for the small bar charts in the KPI cards
 
   // ==================== עזרים ====================
   function showAlert(message) {
@@ -456,6 +258,9 @@
     if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
     return (n / 1024 / 1024).toFixed(1) + ' MB';
   }
+  function formatRate(n) {
+    return n >= 10 ? Math.round(n).toLocaleString() : String(Math.round(n * 10) / 10);
+  }
   function formatDate(iso) {
     return iso ? new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : '—';
   }
@@ -464,30 +269,51 @@
     return port != null ? `${ip}:${port}` : ip;
   }
   function protoColor(protocol) {
-    return PROTOCOL_COLORS[(protocol || '').toUpperCase()] || '#6b7280';
+    return PROTOCOL_COLORS[(protocol || '').toUpperCase()] || '#8d8d98';
+  }
+  function initials(name) {
+    return (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+  function deviceLabel(device) {
+    return deviceNames[device] || (device.length > 26 ? '…' + device.slice(-24) : device);
   }
 
   // ==================== ניווט ====================
   function currentSection() {
     const name = location.hash.slice(1);
-    return SECTIONS[name] ? name : 'live';
+    return Object.hasOwn(SECTIONS, name) ? name : 'live';
   }
 
   function route() {
     const section = currentSection();
+    document.body.classList.toggle('no-scroll', section === 'live'); // live page: only the packet list scrolls
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === section));
     document.querySelectorAll('.nav-link[data-section]').forEach(a => a.classList.toggle('active', a.dataset.section === section));
-    $('pageTitle').textContent = SECTIONS[section][0];
-    $('pageSub').textContent = SECTIONS[section][1];
+    $('pageTitle').textContent = SECTIONS[section];
     if (section === 'sessions') loadSessions().catch(e => toast(e.message, false));
   }
   window.addEventListener('hashchange', route);
 
+  $('newCaptureBtn').addEventListener('click', () => {
+    if (viewingOldSession) $('backToLatestBtn').click();
+    if (currentSection() !== 'live') location.hash = '#live';
+    setTimeout(() => {
+      const card = $('controlsCard');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.remove('flash');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('flash');
+      $('deviceSelect').focus({ preventScroll: true });
+    });
+  });
+
   // ==================== משתמש ====================
   async function loadUser() {
     me = await api('/api/me');
-    $('meName').textContent = (me.role === 'admin' ? '🛡️ ' : '👤 ') + me.fullName;
+    $('meName').textContent = me.fullName;
     $('meEmail').textContent = me.email;
+    $('meAvatar').textContent = initials(me.fullName);
+    $('meAvatar').title = me.role === 'admin' ? 'מנהל' : 'משתמש';
     if (me.role === 'admin') $('adminNav').style.display = 'block';
     updateTableTitle();
   }
@@ -508,13 +334,15 @@
         return;
       }
       for (const d of devices) {
+        deviceNames[d.name] = d.displayName;
         const opt = document.createElement('option');
         opt.value = d.name;
         opt.textContent = d.address ? `${d.displayName} (${d.address})` : d.displayName;
         select.appendChild(opt);
       }
-      // Prefer an adapter that has an IPv4 address
-      const withIp = devices.find(d => d.address);
+      // Prefer a real adapter: has an IPv4 address that isn't loopback or self-assigned (169.254.x.x)
+      const isReal = d => d.address && d.address !== '127.0.0.1' && !d.address.startsWith('169.254.');
+      const withIp = devices.find(isReal) || devices.find(d => d.address);
       if (withIp) select.value = withIp.name;
       devicesLoaded = true;
     } catch (e) {
@@ -571,20 +399,46 @@
   }
 
   // ==================== סטטיסטיקה ====================
+  function pushLimited(list, value) {
+    list.push(value);
+    while (list.length > SPARK_LEN) list.shift();
+  }
+
+  // Remembers the totals between refreshes, so we can show packets/second and bytes/second
+  function trackRates(st) {
+    const key = st.sessionId ?? 0;
+    const now = performance.now();
+    if (!rates || rates.key !== key) {
+      rates = { key, total: st.total, bytes: st.bytes, time: now, pps: [], bps: [], totals: [st.total] };
+      return;
+    }
+    const seconds = Math.max((now - rates.time) / 1000, 0.2);
+    pushLimited(rates.pps, Math.max(0, (st.total - rates.total) / seconds));
+    pushLimited(rates.bps, Math.max(0, (st.bytes - rates.bytes) / seconds));
+    pushLimited(rates.totals, st.total);
+    rates.total = st.total;
+    rates.bytes = st.bytes;
+    rates.time = now;
+  }
+
+  // Small bar chart. "growth" = scale from the lowest to the highest value (for a running total).
+  function sparkHtml(values, { growth = false, alignStart = false } = {}) {
+    const pad = Array(Math.max(0, SPARK_LEN - values.length)).fill(growth ? values[0] ?? 0 : 0);
+    const v = alignStart ? values.concat(pad.fill(0)) : pad.concat(values);
+    const min = growth ? Math.min(...v) : 0;
+    const max = Math.max(...v);
+    const range = max - min || 1;
+    const lastIndex = alignStart ? 0 : v.length - 1;
+    return `<div class="spark">${v.map((x, i) => {
+      const height = Math.max(8, Math.round((x - min) / range * 100));
+      return `<i class="${i === lastIndex && x > min ? 'hot' : ''}" style="height:${height}%"></i>`;
+    }).join('')}</div>`;
+  }
+
   async function refreshStats() {
     const st = await api('/api/stats' + (sessionId ? `?sessionId=${sessionId}` : ''));
-    const cards = [
-      { icon: '📦', label: 'סה״כ פקטות', value: st.total.toLocaleString() },
-      { icon: '💾', label: 'נפח', value: formatBytes(st.bytes) },
-      ...st.protocols.slice(0, 3).map(p => ({
-        dot: protoColor(p.protocol), label: p.protocol, value: p.count.toLocaleString()
-      }))
-    ];
-    $('kpis').innerHTML = cards.map(c => `
-      <div class="kpi">
-        <div class="kpi-icon">${c.dot ? `<span class="proto-dot" style="background:${c.dot}"></span>` : c.icon}</div>
-        <div><div class="label">${escapeHtml(c.label)}</div><div class="value">${escapeHtml(c.value)}</div></div>
-      </div>`).join('');
+    trackRates(st);
+    renderKpis(st);
 
     for (const p of st.protocols) {
       if (!knownProtocols.has(p.protocol)) {
@@ -594,6 +448,43 @@
         $('protocolFilter').appendChild(opt);
       }
     }
+  }
+
+  function renderKpis(st) {
+    const last = list => list.length ? list[list.length - 1] : 0;
+    const pps = last(rates.pps);
+    const bps = last(rates.bps);
+    const peak = Math.max(0, ...rates.pps);
+    const top = st.protocols[0];
+    const share = p => st.total ? Math.round(p.count / st.total * 100) : 0;
+    const average = st.total ? Math.round(st.bytes / st.total) : 0;
+    $('statsHint').textContent = st.sessionId ? `סשן #${st.sessionId}` : '';
+
+    const cards = [
+      { label: 'סה״כ פקטות', value: st.total.toLocaleString(), delta: `+${formatRate(pps)}/s`, live: pps > 0,
+        sub: st.sessionId ? `סשן #${st.sessionId}` : 'עדיין אין לכידות', spark: sparkHtml(rates.totals, { growth: true }) },
+      { label: 'נפח', value: formatBytes(st.bytes), delta: `+${formatBytes(Math.round(bps))}/s`, live: bps > 0,
+        sub: `ממוצע ${average.toLocaleString()} B לפקטה`, spark: sparkHtml(rates.bps) },
+      { label: 'קצב', value: formatRate(pps), unit: 'פקטות/שנ׳', delta: `שיא ${formatRate(peak)}/s`, live: peak > 0,
+        sub: `${SPARK_LEN} השניות האחרונות`, spark: sparkHtml(rates.pps) },
+      { label: 'פרוטוקולים', value: st.protocols.length.toLocaleString(), delta: top ? `${top.protocol} ${share(top)}%` : '—', live: !!top,
+        sub: top ? `המוביל: ${top.protocol}` : 'אין נתונים', spark: sparkHtml(st.protocols.slice(0, SPARK_LEN).map(p => p.count), { alignStart: true }) },
+    ];
+
+    $('kpis').innerHTML = cards.map(c => `
+      <div class="kpi">
+        <div class="kpi-top">
+          <span class="label">${escapeHtml(c.label)}</span>
+          <span class="delta ${c.live ? '' : 'flat'}">${escapeHtml(c.delta)}</span>
+        </div>
+        <div class="kpi-body">
+          <div>
+            <div class="value">${escapeHtml(c.value)}${c.unit ? `<span class="unit">${c.unit}</span>` : ''}</div>
+            <div class="sub">${escapeHtml(c.sub)}</div>
+          </div>
+          ${c.spark}
+        </div>
+      </div>`).join('');
   }
 
   // ==================== טבלת פקטות ====================
@@ -648,7 +539,7 @@
         <td>${time}</td>
         <td class="addr">${escapeHtml(endpoint(p.srcIp, p.srcPort))}</td>
         <td class="addr">${escapeHtml(endpoint(p.dstIp, p.dstPort))}</td>
-        <td><span class="proto" style="background:${protoColor(p.protocol)}">${escapeHtml(p.protocol)}</span></td>
+        <td><span class="proto" style="--c:${protoColor(p.protocol)}">${escapeHtml(p.protocol)}</span></td>
         <td>${p.length}</td>
         <td class="info">${escapeHtml(p.info)}</td>
       </tr>`;
@@ -688,26 +579,7 @@
   }
 
   // ==================== הלכידות שלי ====================
-  async function loadSessions() {
-    const sessions = await api('/api/sessions');
-    $('sessionsRows').innerHTML = sessions.length === 0
-      ? '<tr><td colspan="8" class="empty">עדיין לא ביצעת לכידות. עבור ל"לכידה חיה" כדי להתחיל.</td></tr>'
-      : sessions.map(s => `<tr>
-          <td class="muted">${s.id}</td>
-          <td>${s.note ? escapeHtml(s.note) : '<span class="muted">—</span>'}</td>
-          <td class="ltr" title="${escapeHtml(s.device)}">${escapeHtml(s.device.length > 32 ? '…' + s.device.slice(-30) : s.device)}</td>
-          <td class="ltr">${escapeHtml(s.filter || '—')}</td>
-          <td class="muted">${formatDate(s.startedAt)}</td>
-          <td>${s.running ? '<span class="badge live">לוכד עכשיו</span>' : `<span class="muted">${formatDate(s.stoppedAt)}</span>`}</td>
-          <td>${s.packets.toLocaleString()}</td>
-          <td><button class="btn sm primary" data-view="${s.id}">👁 הצג</button></td>
-        </tr>`).join('');
-  }
-
-  $('sessionsRows').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-view]');
-    if (!btn) return;
-    const id = Number(btn.dataset.view);
+  function viewSession(id) {
     viewingOldSession = true;
     knownProtocols = new Set();
     $('protocolFilter').innerHTML = '<option value="">כל הפרוטוקולים</option>';
@@ -717,7 +589,35 @@
     route();
     refreshPackets().catch(() => {});
     refreshStats().catch(() => {});
+  }
+
+  async function loadSessions() {
+    const sessions = await api('/api/sessions');
+    $('sessionsRows').innerHTML = sessions.length === 0
+      ? '<tr><td colspan="8" class="empty">עדיין לא ביצעת לכידות. עבור ל"לכידה חיה" כדי להתחיל.</td></tr>'
+      : sessions.map(s => `<tr>
+          <td class="muted">${s.id}</td>
+          <td>${s.note ? escapeHtml(s.note) : '<span class="muted">—</span>'}</td>
+          <td class="ltr" title="${escapeHtml(s.device)}">${escapeHtml(deviceLabel(s.device))}</td>
+          <td class="ltr">${escapeHtml(s.filter || '—')}</td>
+          <td class="muted">${formatDate(s.startedAt)}</td>
+          <td>${s.running ? '<span class="badge live">לוכד עכשיו</span>' : `<span class="muted">${formatDate(s.stoppedAt)}</span>`}</td>
+          <td>${s.packets.toLocaleString()}</td>
+          <td><button class="btn sm" data-view="${s.id}">${ICON.eye} הצג</button></td>
+        </tr>`).join('');
+  }
+
+  $('sessionsRows').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-view]');
+    if (btn) viewSession(Number(btn.dataset.view));
   });
+
+  // ==================== שעון ====================
+  function updateClock() {
+    $('clock').textContent = new Date().toLocaleTimeString('he-IL', { hour12: false });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
 
   // ==================== רענון ====================
   async function tick() {

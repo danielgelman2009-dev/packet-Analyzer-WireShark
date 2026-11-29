@@ -89,11 +89,12 @@ app.Use(async (ctx, next) =>
 });
 
 // Serve the client's pages from Client/Web; "/" opens Main.html.
-// Only .html files are served, so DATA.GRIP and the source code can't be downloaded.
+// Only .html and .css files are served, so DATA.GRIP and the source code can't be downloaded.
 var pages = new PhysicalFileProvider(Path.Combine(app.Environment.ContentRootPath, "Client", "Web"));
 var htmlOnly = new FileExtensionContentTypeProvider();
 htmlOnly.Mappings.Clear();
 htmlOnly.Mappings[".html"] = "text/html";
+htmlOnly.Mappings[".css"] = "text/css";
 
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = pages, DefaultFileNames = { "Main.html" } });
 app.UseStaticFiles(new StaticFileOptions

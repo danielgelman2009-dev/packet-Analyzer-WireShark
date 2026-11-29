@@ -4,77 +4,95 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>הרשמה - Packet Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="theme.css"/>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, 'Heebo', sans-serif;
-    }
-
     body {
-      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 20px;
+      padding: 24px;
     }
 
     .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      max-width: 500px;
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      padding: 40px;
+      max-width: 480px;
+      background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 30px;
+      box-shadow: var(--shadow), 0 40px 90px -40px rgba(var(--accent-rgb), 0.4);
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 24px 2px var(--accent-glow);
     }
 
     .header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
     }
 
     .logo {
-      font-size: 2.5rem;
-      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
     }
 
     h1 {
-      color: #1e293b;
-      font-size: 1.8rem;
-      margin-bottom: 8px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
     }
 
     .subtitle {
-      color: #64748b;
-      font-size: 0.95rem;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
     .tabs {
       display: flex;
-      gap: 12px;
-      margin-bottom: 28px;
-      border-bottom: 2px solid #e2e8f0;
+      gap: 6px;
+      margin-bottom: 24px;
+      padding: 4px;
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
     .tab-btn {
       flex: 1;
       background: none;
       border: none;
-      padding: 12px;
-      font-size: 0.95rem;
+      border-radius: 9px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: #94a3b8;
+      color: var(--muted);
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      transition: all 0.2s;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
     }
 
     .tab-btn.active {
-      color: #667eea;
-      border-bottom-color: #667eea;
+      color: #ffffff;
+      background: var(--panel-3);
+      box-shadow: inset 0 0 0 1px var(--border-2), inset 0 -2px 0 var(--accent), 0 6px 14px -8px rgba(0, 0, 0, 0.9);
     }
 
     .tab-content {
@@ -83,52 +101,37 @@
 
     .tab-content.active {
       display: block;
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      animation: fadeUp 0.25s ease;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       font-weight: 600;
-      color: #334155;
-      font-size: 0.9rem;
+      color: var(--muted);
+      font-size: 0.8rem;
     }
 
     input, textarea {
       width: 100%;
-      padding: 12px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 1rem;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      padding: 12px 13px;
+      font-size: 0.95rem;
     }
 
     input.error, textarea.error {
-      border-color: #ef4444;
-      background-color: #fffafb;
+      border-color: var(--danger);
+      background: rgba(var(--danger-rgb), 0.05);
     }
 
     .error-text {
-      color: #ef4444;
-      font-size: 0.8rem;
+      color: #ff8a85;
+      font-size: 0.78rem;
       display: none;
-      margin-top: 4px;
+      margin-top: 5px;
       font-weight: 500;
     }
 
@@ -139,35 +142,38 @@
     .btn {
       width: 100%;
       padding: 13px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      background: var(--grad);
+      color: var(--on-accent);
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
+      font-family: inherit;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 12px;
-      transition: all 0.2s;
+      margin-top: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 1px rgba(var(--accent-rgb), 0.45), 0 14px 32px -12px var(--accent-glow);
+      transition: filter 0.15s, transform 0.15s;
     }
 
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.4);
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .btn:active {
-      transform: translateY(0);
+      transform: translateY(1px);
     }
 
     .btn:disabled {
-      opacity: 0.7;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
     .google-btn {
-      background: white;
-      color: #1f2937;
-      border: 1.5px solid #e5e7eb;
+      background: var(--panel-3);
+      color: var(--text);
+      border: 1px solid var(--border-2);
+      box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -176,12 +182,13 @@
     }
 
     .google-btn:hover {
-      background: #f9fafb;
-      border-color: #d1d5db;
+      background: #27272e;
+      border-color: #3d3d47;
+      filter: none;
     }
 
     .google-icon {
-      font-size: 1.2rem;
+      display: flex;
     }
 
     .alert {
@@ -190,7 +197,7 @@
       margin-bottom: 18px;
       display: none;
       font-weight: 500;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .alert.show {
@@ -200,85 +207,65 @@
     }
 
     .alert.success {
-      background: #f0fdf4;
-      color: #16a34a;
-      border: 1px solid #bbf7d0;
+      color: #86efac;
+      background: rgba(var(--success-rgb), 0.08);
+      border: 1px solid rgba(var(--success-rgb), 0.35);
     }
 
     .alert.error {
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0;
-      color: #cbd5e1;
-    }
-
-    .divider-line {
-      flex: 1;
-      height: 1px;
-      background: #e2e8f0;
-    }
-
-    .divider-text {
-      font-size: 0.85rem;
-      color: #94a3b8;
-      font-weight: 500;
+      color: #ffb3ae;
+      background: rgba(var(--danger-rgb), 0.08);
+      border: 1px solid rgba(var(--danger-rgb), 0.35);
     }
 
     .login-link {
       text-align: center;
       margin-top: 20px;
-      color: #64748b;
-      font-size: 0.9rem;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
     .login-link a {
-      color: #667eea;
-      font-weight: 700;
+      color: var(--accent);
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
     }
 
     .login-link a:hover {
       text-decoration: underline;
-      color: #764ba2;
     }
 
     .password-strength {
-      margin-top: 6px;
+      margin-top: 8px;
       height: 4px;
-      background: #e2e8f0;
-      border-radius: 2px;
+      background: var(--panel-3);
+      border-radius: 4px;
       overflow: hidden;
     }
 
     .password-strength-bar {
       height: 100%;
       width: 0%;
-      transition: all 0.2s;
-      background: #ef4444;
+      transition: width 0.25s, background 0.25s;
+      background: var(--danger);
     }
 
     .password-strength-bar.medium {
       width: 60%;
-      background: #f59e0b;
+      background: #f5a524;
     }
 
     .password-strength-bar.strong {
       width: 100%;
-      background: #10b981;
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(var(--success-rgb), 0.6);
     }
 
     .google-user-info {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 10px;
+      background: rgba(var(--success-rgb), 0.07);
+      border: 1px solid rgba(var(--success-rgb), 0.3);
+      border-radius: 12px;
       padding: 14px;
       margin-bottom: 20px;
       text-align: center;
@@ -286,26 +273,28 @@
 
     .google-user-info .email {
       font-weight: 600;
-      color: #059669;
+      color: #86efac;
     }
 
     .google-user-info .name {
-      font-size: 0.9rem;
-      color: #4b5563;
+      font-size: 0.88rem;
+      color: var(--muted);
       margin-top: 4px;
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--dim);
+      margin-bottom: 8px;
     }
 
     @media (max-width: 600px) {
       .container {
-        padding: 30px 24px;
+        padding: 26px 20px;
       }
 
       h1 {
-        font-size: 1.5rem;
-      }
-
-      .logo {
-        font-size: 2rem;
+        font-size: 1.35rem;
       }
     }
 
@@ -334,7 +323,7 @@
       border: none;
       padding: 6px;
       border-radius: 6px;
-      color: #94a3b8;
+      color: var(--dim);
       cursor: pointer;
       line-height: 0;
     }
@@ -344,8 +333,8 @@
     }
 
     .pw-toggle:hover {
-      color: #667eea;
-      background: #f1f5f9;
+      color: var(--accent);
+      background: var(--panel-3);
     }
 
     .pw-toggle svg {
@@ -358,7 +347,7 @@
 
 <div class="container">
   <div class="header">
-    <div class="logo">🔐</div>
+    <div class="logo"><div class="logo-mark">PA</div></div>
     <h1>הרשמה למערכת</h1>
     <p class="subtitle">צור חשבון חדש ותחל להשתמש ב-Packet Analyzer</p>
   </div>
@@ -440,7 +429,7 @@
       <form id="googlePasswordForm">
         <div class="form-group">
           <label for="googlePasswordInput">הגדרת סיסמה למערכת</label>
-          <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">סיסמה זו תשמש אותך להתחברות במקביל לגוגל</p>
+          <p class="hint-text">סיסמה זו תשמש אותך להתחברות במקביל לגוגל</p>
           <input type="password" id="googlePasswordInput" placeholder="••••••••" required>
           <div class="password-strength">
             <div id="googlePasswordStrengthBar" class="password-strength-bar"></div>
@@ -459,7 +448,7 @@
     </div>
 
     <p class="login-link" style="margin-top: 30px;">
-      כבר יש לך חשבון? 
+      כבר יש לך חשבון?
       <a href="Main.html">התחבר כאן</a>
     </p>
   </div>
@@ -664,7 +653,7 @@
     // הצגת פרטי המשתמש
     document.getElementById('googleUserName').textContent = googleUserData.name;
     document.getElementById('googleUserEmail').textContent = '✅ ' + googleUserData.email;
-    
+
     // הצגת טופס הזנת הסיסמה
     document.getElementById('googlePasswordSection').style.display = 'block';
     document.getElementById('googleSigninBtn').style.display = 'none';
@@ -708,7 +697,7 @@
 
     // הרשמה מוצלחת
     showAlert('googleAlert', 'ההרשמה דרך Google בוצעה בהצלחה! מפנה לדף כניסה...', true);
-    
+
     setTimeout(() => {
       // window.location.href = 'index.html';
       document.getElementById('googlePasswordForm').reset();

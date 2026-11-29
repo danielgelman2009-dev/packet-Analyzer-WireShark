@@ -7,347 +7,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="stylesheet" href="app.css"/>
 <style>
-  :root {
-    --font: 'Rubik', 'Segoe UI', sans-serif;
-    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
-
-    --bg: #f5f1ee;
-    --card: #ffffff;
-    --border: #ece4df;
-    --text: #1d1a2b;
-    --muted: #6f6a80;
-
-    --sidebar-top: #1a1626;
-    --sidebar-bottom: #2b1f35;
-    --sidebar-text: #c9bfd3;
-
-    --accent: #ff6a1a;
-    --accent-dark: #e8520a;
-    --accent-soft: #fff0e6;
-    --accent-glow: rgba(255, 106, 26, 0.45);
-    --grad: linear-gradient(135deg, #ffa31a 0%, #ff3d6e 100%);
-
-    --success: #10b981;
-    --success-soft: #dcfaee;
-    --success-grad: linear-gradient(135deg, #22d47e 0%, #10b981 100%);
-    --danger: #f43f5e;
-    --danger-soft: #ffe8ec;
-    --danger-grad: linear-gradient(135deg, #ff6b6b 0%, #f43f5e 100%);
-    --info: #2f6bff;
-
-    --shadow-sm: 0 1px 2px rgba(29, 26, 43, 0.06), 0 2px 6px rgba(29, 26, 43, 0.05);
-    --shadow-md: 0 1px 2px rgba(29, 26, 43, 0.05), 0 12px 32px -12px rgba(29, 26, 43, 0.18);
-    --shadow-lg: 0 2px 4px rgba(29, 26, 43, 0.06), 0 24px 56px -16px rgba(29, 26, 43, 0.32);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: var(--font);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(255, 163, 26, 0.14), transparent 42%),
-      radial-gradient(circle at 0% 100%, rgba(255, 61, 110, 0.10), transparent 45%),
-      var(--bg);
-    background-attachment: fixed;
-  }
-
-  /* ==================== סרגל צד ==================== */
-  .sidebar {
-    width: 252px;
-    flex-shrink: 0;
-    background: linear-gradient(180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 100%);
-    color: var(--sidebar-text);
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    box-shadow: -8px 0 32px -12px rgba(29, 26, 43, 0.5);
-    z-index: 6;
-  }
-  .logo { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-  .logo-mark {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: var(--grad); color: #ffffff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 1rem; letter-spacing: 0.5px;
-    box-shadow: 0 8px 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  .logo-text { line-height: 1.25; }
-  .logo-text strong { color: #fff; display: block; font-size: 1.02rem; font-weight: 700; }
-  .logo-text span { font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  nav { padding: 18px 12px; flex: 1; overflow-y: auto; }
-  .nav-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #7d7090; padding: 12px 10px 6px; }
-  .nav-link {
-    display: flex; align-items: center; gap: 10px;
-    padding: 11px 12px; border-radius: 10px;
-    color: var(--sidebar-text); text-decoration: none;
-    font-size: 0.94rem; font-weight: 500; margin-bottom: 3px;
-    transition: background 0.15s, color 0.15s, transform 0.15s;
-  }
-  .nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; transform: translateX(-2px); }
-  .nav-link.active {
-    background: var(--grad); color: #fff; font-weight: 600;
-    box-shadow: 0 10px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-  .nav-link .icon { width: 20px; text-align: center; }
-  .side-user { padding: 16px 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.85rem; }
-  .side-user .name { color: #fff; font-weight: 600; }
-  .side-user .email { color: #9a8fae; font-size: 0.78rem; margin: 2px 0 12px; direction: ltr; text-align: right; font-family: var(--mono); }
-
-  /* ==================== תוכן ==================== */
-  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .topbar {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(236, 228, 223, 0.8);
-    box-shadow: 0 8px 24px -16px rgba(29, 26, 43, 0.25);
-    padding: 18px 28px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; z-index: 5;
-  }
-  .topbar h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; }
-  .topbar .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
-  .live-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 14px; border-radius: 999px;
-    font-size: 0.8rem; font-weight: 600;
-    background: #fff; color: var(--muted);
-    box-shadow: var(--shadow-sm);
-    white-space: nowrap;
-  }
-  .live-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #b3aac0; }
-  .live-pill.on { background: var(--success-soft); color: #047857; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 6px 16px -6px rgba(16, 185, 129, 0.5); }
-  .live-pill.on .dot { background: var(--success); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity: 0.3; } }
-
-  main { padding: 26px 28px; }
-  section { display: none; }
-  section.active { display: block; animation: fadeUp 0.25s ease; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-  .card {
-    background: var(--card);
-    border: 1px solid rgba(236, 228, 223, 0.9);
-    border-radius: 16px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow-md);
-  }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  .card-head h2 { font-size: 1.05rem; font-weight: 700; }
-
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-bottom: 22px; }
-  .kpi {
-    background: var(--card); border: 1px solid rgba(236, 228, 223, 0.9); border-radius: 16px;
-    padding: 18px; display: flex; gap: 14px; align-items: center;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  .kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-  .kpi-icon {
-    width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
-    background: var(--grad);
-  }
-  .kpi:nth-child(1) .kpi-icon { background: linear-gradient(135deg, #2f6bff, #00c6ff); box-shadow: 0 8px 18px -6px rgba(47, 107, 255, 0.55); }
-  .kpi:nth-child(2) .kpi-icon { background: linear-gradient(135deg, #ffa31a, #ff3d6e); box-shadow: 0 8px 18px -6px rgba(255, 106, 26, 0.55); }
-  .kpi:nth-child(3) .kpi-icon { background: linear-gradient(135deg, #8b5cf6, #ec4899); box-shadow: 0 8px 18px -6px rgba(139, 92, 246, 0.55); }
-  .kpi:nth-child(4) .kpi-icon { background: linear-gradient(135deg, #22d47e, #0ea5a4); box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.55); }
-  .kpi:nth-child(5) .kpi-icon { background: linear-gradient(135deg, #facc15, #f97316); box-shadow: 0 8px 18px -6px rgba(249, 115, 22, 0.55); }
-  .kpi .label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-  .kpi .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
-
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 6px; border-bottom: 1px solid #f1ebe7; font-size: 0.9rem; gap: 10px; border-radius: 8px; transition: background 0.12s; }
-  .list-item:hover { background: #fff8f3; }
-  .list-item:last-child { border-bottom: none; }
-  .list-item .meta { color: var(--muted); font-size: 0.8rem; }
-
+  /* ==================== לכידה חיה (סקירה) ==================== */
   .live-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .live-card .big { font-size: 1.1rem; font-weight: 600; }
-
-  /* ==================== טבלאות ==================== */
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: inset 0 1px 3px rgba(29, 26, 43, 0.04); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th {
-    background: linear-gradient(180deg, #fffaf6 0%, #f8f0ea 100%);
-    color: #6b5f73; font-weight: 600; font-size: 0.8rem; text-align: right;
-    padding: 11px 9px; border-bottom: 1px solid var(--border); white-space: nowrap;
-    position: sticky; top: 0;
-  }
-  td { padding: 10px 9px; border-bottom: 1px solid #f3ede9; white-space: nowrap; vertical-align: middle; }
-  td.actions { display: table-cell; }
-  td.actions > * + * { margin-right: 4px; }
-  td.actions .btn.sm { padding: 5px 8px; }
-  #users th, #users td { padding-left: 6px; padding-right: 6px; }
-  #users table { font-size: 0.85rem; }
-  #users .ltr { font-size: 0.76rem; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr { transition: background 0.12s; }
-  tbody tr:hover td { background: #fff8f3; }
-  .ltr { direction: ltr; text-align: right; font-family: var(--mono); font-size: 0.8rem; }
-  .muted { color: var(--muted); }
-  .empty { text-align: center; padding: 34px; color: var(--muted); }
-  .clickable { cursor: pointer; }
-
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-  .badge.admin { background: var(--grad); color: #fff; box-shadow: 0 4px 12px -4px var(--accent-glow); }
-  .badge.user { background: #f1edf5; color: var(--muted); }
-  .badge.live { background: var(--success-soft); color: #047857; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-  .badge.proto { background: #e6efff; color: var(--info); }
-
-  /* ==================== כפתורים וטפסים ==================== */
-  .btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 16px; border-radius: 10px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
-    font-size: 0.86rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; text-decoration: none; white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(29, 26, 43, 0.08), 0 4px 12px -4px rgba(29, 26, 43, 0.16);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s, filter 0.15s;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(29, 26, 43, 0.08), 0 10px 22px -8px rgba(29, 26, 43, 0.28); }
-  .btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(29, 26, 43, 0.12); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; filter: saturate(0.6); }
-  .btn.primary {
-    background: var(--grad); border-color: transparent; color: #fff;
-    box-shadow: 0 8px 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-  .btn.primary:hover { filter: brightness(1.06); box-shadow: 0 12px 28px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
-  .btn.danger { color: var(--danger); border-color: #fecdd6; box-shadow: 0 1px 2px rgba(244, 63, 94, 0.1), 0 6px 14px -6px rgba(244, 63, 94, 0.35); }
-  .btn.danger:hover { background: var(--danger-soft); }
-  .btn.sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
-  .btn.dark {
-    background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); color: #fff;
-    width: 100%; justify-content: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  }
-  .btn.dark:hover { background: rgba(255, 255, 255, 0.14); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6); }
+  .live-info { display: flex; align-items: center; gap: 14px; }
+  .live-info .act-icon { width: 42px; height: 42px; border-radius: 11px; }
+  .live-info .act-icon svg { width: 19px; height: 19px; }
+  .live-card.on .act-icon { color: var(--success); background: rgba(var(--success-rgb), 0.1); border-color: rgba(var(--success-rgb), 0.35); box-shadow: 0 0 20px -6px rgba(var(--success-rgb), 0.6); }
+  .live-card .big { font-size: 1.05rem; font-weight: 600; margin-top: 2px; }
   .actions { display: flex; gap: 6px; }
 
-  input, select, textarea {
-    font-family: inherit; font-size: 0.9rem;
-    padding: 9px 13px; border: 1px solid var(--border); border-radius: 10px;
-    background: #fff; color: var(--text);
-    box-shadow: inset 0 1px 2px rgba(29, 26, 43, 0.06);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), inset 0 1px 2px rgba(29, 26, 43, 0.06); }
-  input[dir="ltr"] { text-align: left; font-family: var(--mono); font-size: 0.85rem; }
+  .avatar.sm { width: 32px; height: 32px; font-size: 0.74rem; box-shadow: none; background: var(--panel-3); color: var(--muted); border: 1px solid var(--border-2); }
+  .avatar.sm.is-admin { background: var(--grad); color: var(--on-accent); border-color: transparent; }
+  .act-meta.mono { font-family: var(--mono); direction: ltr; text-align: right; }
+  .empty-mini { padding: 18px 0; text-align: center; font-size: 0.82rem; color: var(--dim); }
 
-  /* ==================== חלונות עריכה ==================== */
-  dialog {
-    border: none; border-radius: 18px; padding: 0;
-    width: min(460px, calc(100vw - 32px));
-    box-shadow: 0 30px 80px -20px rgba(29, 26, 43, 0.55);
-    margin: auto;
-  }
-  dialog.wide { width: min(760px, calc(100vw - 32px)); }
-  dialog::backdrop { background: rgba(29, 26, 43, 0.5); backdrop-filter: blur(3px); }
-  .dlg-head { padding: 18px 22px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-  .dlg-head .accent-bar { width: 5px; height: 20px; background: var(--grad); border-radius: 3px; margin-left: 10px; display: inline-block; vertical-align: middle; box-shadow: 0 0 10px var(--accent-glow); }
-  .dlg-body { padding: 18px 22px; }
-  .dlg-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-start; background: #fffaf6; }
-  .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
-  .field label { font-size: 0.82rem; font-weight: 600; color: #4a4258; }
-  .field input, .field select, .field textarea { width: 100%; }
-  .dlg-error { display: none; background: var(--danger-soft); color: #be123c; padding: 10px 13px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px; border-right: 4px solid var(--danger); }
-  .dlg-error.show { display: block; }
-  pre.hex {
-    direction: ltr; text-align: left;
-    font-family: var(--mono); font-size: 0.8rem; line-height: 1.6;
-    background: linear-gradient(160deg, #1a1626 0%, #2b1f35 100%); color: #ffd9c2;
-    padding: 16px; border-radius: 12px;
-    max-height: 60vh; overflow: auto;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
-  }
-
-  .toast {
-    position: fixed; bottom: 24px; left: 24px; z-index: 50;
-    padding: 13px 20px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
-    transform: translateY(140px); transition: transform 0.25s ease;
-  }
-  .toast.show { transform: translateY(0); }
-  .toast.ok { background: var(--success-grad); color: #fff; box-shadow: 0 14px 30px -10px rgba(16, 185, 129, 0.65); }
-  .toast.err { background: var(--danger-grad); color: #fff; box-shadow: 0 14px 30px -10px rgba(244, 63, 94, 0.65); }
-
-  @media (max-width: 900px) {
-    body { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; position: static; }
-    nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
-    .nav-label { display: none; }
-    .nav-link:hover { transform: none; }
-    .side-user { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; }
-    .side-user .email { display: none; }
-    .side-user .btn.dark { width: auto; }
-    .grid-2 { grid-template-columns: 1fr; }
-    main, .topbar { padding-left: 16px; padding-right: 16px; }
-    .topbar { position: static; }
-  }
+  /* ==================== טבלאות ==================== */
+  td.actions { display: table-cell; }
+  td.actions > * + * { margin-right: 4px; }
+  td.actions .btn.sm { padding: 6px 8px; }
+  #users th, #users td { padding-left: 8px; padding-right: 8px; }
+  #users .ltr { font-size: 0.74rem; }
 </style>
 </head>
-<body>
+<body class="app admin">
 
 <aside class="sidebar">
-  <div class="logo">
+  <div class="brand">
     <div class="logo-mark">PA</div>
-    <div class="logo-text"><strong>Packet Analyzer</strong><span>ADMIN CONSOLE</span></div>
+    <div class="brand-text"><strong>PACKET ANALYZER</strong><span>ADMIN CONSOLE</span></div>
+  </div>
+  <div class="side-action">
+    <button class="btn primary block" id="sideAddUserBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      משתמש חדש
+    </button>
   </div>
   <nav>
     <div class="nav-label">ניהול</div>
-    <a class="nav-link" href="#overview" data-section="overview"><span class="icon">📊</span>סקירה כללית</a>
-    <a class="nav-link" href="#users" data-section="users"><span class="icon">👥</span>משתמשים</a>
-    <a class="nav-link" href="#sessions" data-section="sessions"><span class="icon">🗂️</span>סשני לכידה</a>
-    <a class="nav-link" href="#packets" data-section="packets"><span class="icon">🔎</span>חיפוש פקטות</a>
+    <a class="nav-link" href="#overview" data-section="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      סקירה כללית
+    </a>
+    <a class="nav-link" href="#users" data-section="users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.6c2 .7 3.2 2.5 3.6 5.4"/></svg>
+      משתמשים
+    </a>
+    <a class="nav-link" href="#sessions" data-section="sessions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      סשני לכידה
+    </a>
+    <a class="nav-link" href="#packets" data-section="packets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      חיפוש פקטות
+    </a>
     <div class="nav-label">כמו כל משתמש</div>
-    <a class="nav-link" href="Dashboard.html"><span class="icon">📡</span>לכידה חיה (Dashboard)</a>
+    <a class="nav-link" href="Dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+      לכידה חיה (Dashboard)
+    </a>
   </nav>
   <div class="side-user">
-    <div class="name" id="meName"></div>
-    <div class="email" id="meEmail"></div>
-    <button class="btn dark" id="logoutBtn">התנתקות</button>
+    <div class="avatar" id="meAvatar"></div>
+    <div class="who">
+      <div class="name" id="meName"></div>
+      <div class="email" id="meEmail"></div>
+    </div>
+    <button class="icon-btn" id="logoutBtn" title="התנתקות" aria-label="התנתקות">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+    </button>
   </div>
 </aside>
 
 <div class="content">
-  <div class="topbar">
-    <div>
-      <h1 id="pageTitle">סקירה כללית</h1>
-      <div class="sub" id="pageSub"></div>
+  <header class="topbar">
+    <h1 class="site-title" id="pageTitle">סקירה כללית</h1>
+    <div class="top-right">
+      <div class="chip clock" id="clock"></div>
+      <div class="chip live-pill" id="livePill"><span class="dot"></span><span id="livePillText">אין לכידה פעילה</span></div>
     </div>
-    <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillText">אין לכידה פעילה</span></div>
-  </div>
+  </header>
 
   <main>
     <!-- ==================== סקירה כללית ==================== -->
     <section id="overview">
       <div class="kpis" id="kpis"></div>
 
-      <div class="card">
-        <div class="live-card">
+      <div class="card live-card" id="liveCard">
+        <div class="live-info">
+          <div class="act-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M1.5 9a15 15 0 0 1 21 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+          </div>
           <div>
-            <div class="muted" style="font-size: 0.8rem;">לכידה חיה</div>
+            <div class="hint">לכידה חיה</div>
             <div class="big" id="liveText">אין לכידה פעילה כרגע</div>
           </div>
-          <div class="actions">
-            <a class="btn" href="Dashboard.html">📡 פתח Dashboard</a>
-            <button class="btn danger" id="liveStopBtn" style="display: none;">■ עצור לכידה</button>
-          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="Dashboard.html">פתח Dashboard</a>
+          <button class="btn danger" id="liveStopBtn" style="display: none;">■ עצור לכידה</button>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-head"><h2>נרשמו לאחרונה</h2><a class="btn sm" href="#users">לכל המשתמשים</a></div>
-          <div id="recentUsers"></div>
+          <div class="activity" id="recentUsers"></div>
         </div>
         <div class="card">
           <div class="card-head"><h2>לכידות אחרונות</h2><a class="btn sm" href="#sessions">לכל הלכידות</a></div>
-          <div id="recentSessions"></div>
+          <div class="activity" id="recentSessions"></div>
         </div>
       </div>
     </section>
@@ -357,14 +128,17 @@
       <div class="card">
         <div class="card-head">
           <div class="toolbar">
-            <input id="userSearch" placeholder="🔍 חיפוש לפי שם, מייל או טלפון" style="width: 280px;"/>
+            <input id="userSearch" placeholder="חיפוש לפי שם, מייל או טלפון" style="width: 280px;"/>
             <select id="roleFilter">
               <option value="">כל התפקידים</option>
               <option value="admin">מנהלים</option>
               <option value="user">משתמשים</option>
             </select>
           </div>
-          <button class="btn primary" id="addUserBtn">➕ משתמש חדש</button>
+          <button class="btn primary" id="addUserBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            משתמש חדש
+          </button>
         </div>
         <div class="table-wrap">
           <table>
@@ -478,11 +252,28 @@
   if (location.origin !== 'http://localhost:5000') location.replace('http://localhost:5000/Admin.html' + location.hash);
 
   const $ = id => document.getElementById(id);
-  const SECTIONS = {
-    overview: ['סקירה כללית', 'מצב המערכת במבט אחד'],
-    users: ['משתמשים', 'הוספה, עריכה, איפוס סיסמה ומחיקה של משתמשים'],
-    sessions: ['סשני לכידה', 'כל הלכידות של כל המשתמשים'],
-    packets: ['חיפוש פקטות', 'חיפוש בכל הפקטות שנשמרו במסד']
+  // The big title in the middle of the top bar, per page
+  const SECTIONS = { overview: 'סקירה כללית', users: 'משתמשים', sessions: 'סשני לכידה', packets: 'חיפוש פקטות' };
+  const PROTOCOL_COLORS = {
+    TCP: '#818cf8', UDP: '#2dd4bf', TLS: '#c084fc', HTTP: '#4ade80', DNS: '#facc15',
+    ARP: '#fb923c', ICMP: '#f87171', ICMPV6: '#f87171', DHCP: '#d4a373', SSDP: '#94a3b8',
+    MDNS: '#e9c46a', LLMNR: '#e9c46a', NBNS: '#a8a29e', NTP: '#67e8f9', SSH: '#60a5fa', SMB: '#f472b6'
+  };
+  const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const ICON = {
+    users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.6c2 .7 3.2 2.5 3.6 5.4"/>'),
+    shield: svg('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+    folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    box: svg('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'),
+    db: svg('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+    wifi: svg('<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M1.5 9a15 15 0 0 1 21 0"/><circle cx="12" cy="19.5" r="1"/>'),
+    chev: svg('<path d="M15 6l-6 6 6 6"/>'),
+    edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
+    key: svg('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/>'),
+    trash: svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>'),
+    eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+    stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
   };
 
   let me = null;
@@ -531,6 +322,12 @@
     if (!ip) return '—';
     return port != null ? `${ip}:${port}` : ip;
   }
+  function protoColor(protocol) {
+    return PROTOCOL_COLORS[(protocol || '').toUpperCase()] || '#8d8d98';
+  }
+  function initials(name) {
+    return (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
   function roleBadge(role) {
     return role === 'admin' ? '<span class="badge admin">מנהל</span>' : '<span class="badge user">משתמש</span>';
   }
@@ -545,11 +342,10 @@
   // ==================== ניווט ====================
   function route() {
     const name = location.hash.slice(1) || 'overview';
-    const section = SECTIONS[name] ? name : 'overview';
+    const section = Object.hasOwn(SECTIONS, name) ? name : 'overview';
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === section));
     document.querySelectorAll('.nav-link[data-section]').forEach(a => a.classList.toggle('active', a.dataset.section === section));
-    $('pageTitle').textContent = SECTIONS[section][0];
-    $('pageSub').textContent = SECTIONS[section][1];
+    $('pageTitle').textContent = SECTIONS[section];
     load(section);
   }
   window.addEventListener('hashchange', route);
@@ -572,6 +368,7 @@
     const on = liveStatus.running;
     $('livePill').classList.toggle('on', on);
     $('livePillText').textContent = on ? `לכידה פעילה · ${liveStatus.captured.toLocaleString()} פקטות` : 'אין לכידה פעילה';
+    $('liveCard').classList.toggle('on', on);
     $('liveText').textContent = on
       ? `${owner ? owner.fullName : 'משתמש'} לוכד עכשיו · ${liveStatus.captured.toLocaleString()} פקטות`
       : 'אין לכידה פעילה כרגע';
@@ -593,29 +390,42 @@
     users = u;
     sessions = s;
     const kpis = [
-      ['👥', 'משתמשים', summary.users.toLocaleString()],
-      ['🛡️', 'מנהלים', summary.admins.toLocaleString()],
-      ['🗂️', 'סשני לכידה', summary.sessions.toLocaleString()],
-      ['📦', 'פקטות שמורות', summary.packets.toLocaleString()],
-      ['💾', 'גודל המסד', formatBytes(summary.dbBytes)],
+      [ICON.users, 'משתמשים', summary.users.toLocaleString(), `${summary.admins.toLocaleString()} מהם מנהלים`],
+      [ICON.shield, 'מנהלים', summary.admins.toLocaleString(), 'גישה מלאה למערכת'],
+      [ICON.folder, 'סשני לכידה', summary.sessions.toLocaleString(), 'של כל המשתמשים'],
+      [ICON.box, 'פקטות שמורות', summary.packets.toLocaleString(), 'בכל הסשנים'],
+      [ICON.db, 'גודל המסד', formatBytes(summary.dbBytes), 'DATA.GRIP'],
     ];
-    $('kpis').innerHTML = kpis.map(([icon, label, value]) => `
-      <div class="kpi"><div class="kpi-icon">${icon}</div>
-        <div><div class="label">${label}</div><div class="value">${escapeHtml(value)}</div></div></div>`).join('');
+    $('kpis').innerHTML = kpis.map(([icon, label, value, sub]) => `
+      <div class="kpi">
+        <div class="kpi-top"><span class="label">${label}</span></div>
+        <div class="kpi-body">
+          <div><div class="value">${escapeHtml(value)}</div><div class="sub">${escapeHtml(sub)}</div></div>
+          <div class="kpi-icon">${icon}</div>
+        </div>
+      </div>`).join('');
 
     const recentUsers = [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
     $('recentUsers').innerHTML = recentUsers.map(x => `
-      <div class="list-item">
-        <div>${escapeHtml(x.fullName)} ${roleBadge(x.role)}<div class="meta ltr">${escapeHtml(x.email)}</div></div>
-        <div class="meta">${formatDate(x.createdAt)}</div>
-      </div>`).join('') || '<div class="empty">אין משתמשים</div>';
+      <div class="act-item">
+        <div class="avatar sm ${x.role === 'admin' ? 'is-admin' : ''}">${escapeHtml(initials(x.fullName))}</div>
+        <div class="act-main">
+          <div class="act-title">${escapeHtml(x.fullName)} ${roleBadge(x.role)}</div>
+          <div class="act-meta mono">${escapeHtml(x.email)}</div>
+        </div>
+        <div class="act-side">${formatDate(x.createdAt)}</div>
+      </div>`).join('') || '<div class="empty-mini">אין משתמשים</div>';
 
     $('recentSessions').innerHTML = sessions.slice(0, 5).map(x => `
-      <div class="list-item">
-        <div>#${x.id} · ${escapeHtml(x.userName)} ${x.running ? '<span class="badge live">פעיל</span>' : ''}
-          <div class="meta">${x.packets.toLocaleString()} פקטות${x.note ? ' · ' + escapeHtml(x.note) : ''}</div></div>
-        <div class="meta">${formatDate(x.startedAt)}</div>
-      </div>`).join('') || '<div class="empty">עדיין לא בוצעו לכידות</div>';
+      <a class="act-item link ${x.running ? 'hot' : ''}" href="Dashboard.html?session=${x.id}">
+        <div class="act-icon">${x.running ? ICON.wifi : ICON.folder}</div>
+        <div class="act-main">
+          <div class="act-title">#${x.id} · ${escapeHtml(x.userName)} ${x.running ? '<span class="badge live">פעיל</span>' : ''}</div>
+          <div class="act-meta">${x.packets.toLocaleString()} פקטות${x.note ? ' · ' + escapeHtml(x.note) : ''}</div>
+        </div>
+        <div class="act-side">${formatDate(x.startedAt)}</div>
+        <div class="act-chev">${ICON.chev}</div>
+      </a>`).join('') || '<div class="empty-mini">עדיין לא בוצעו לכידות</div>';
 
     await refreshLive();
   }
@@ -647,9 +457,9 @@
             <td class="muted" title="${formatDate(u.lastLoginAt)}">${formatDay(u.lastLoginAt)}</td>
             <td>${u.sessions}</td>
             <td class="actions">
-              <button class="btn sm" data-action="edit" data-id="${u.id}" title="עריכת פרטים">✏️</button>
-              <button class="btn sm" data-action="password" data-id="${u.id}" title="איפוס סיסמה">🔑</button>
-              <button class="btn sm danger" data-action="delete" data-id="${u.id}" ${self ? 'disabled title="אי אפשר למחוק את עצמך"' : 'title="מחיקת משתמש"'}>🗑</button>
+              <button class="btn sm" data-action="edit" data-id="${u.id}" title="עריכת פרטים">${ICON.edit}</button>
+              <button class="btn sm" data-action="password" data-id="${u.id}" title="איפוס סיסמה">${ICON.key}</button>
+              <button class="btn sm danger" data-action="delete" data-id="${u.id}" ${self ? 'disabled title="אי אפשר למחוק את עצמך"' : 'title="מחיקת משתמש"'}>${ICON.trash}</button>
             </td>
           </tr>`;
         }).join('');
@@ -667,6 +477,11 @@
     $('uPassword').required = true;
     showDialogError('userError', '');
     $('userDialog').showModal();
+  });
+
+  $('sideAddUserBtn').addEventListener('click', () => {
+    if (location.hash !== '#users') location.hash = '#users';
+    $('addUserBtn').click();
   });
 
   $('usersRows').addEventListener('click', async (e) => {
@@ -762,12 +577,12 @@
           <td>${s.running ? '<span class="badge live">לוכד עכשיו</span>' : `<span class="muted">${formatDate(s.stoppedAt)}</span>`}</td>
           <td>${s.packets.toLocaleString()}</td>
           <td class="actions">
-            <a class="btn sm" href="Dashboard.html?session=${s.id}" title="צפייה ב-Dashboard">👁</a>
-            <button class="btn sm" data-action="packets" data-id="${s.id}" title="חיפוש בפקטות של הסשן">🔎</button>
-            <button class="btn sm" data-action="note" data-id="${s.id}" title="עריכת הערה">✏️</button>
+            <a class="btn sm" href="Dashboard.html?session=${s.id}" title="צפייה ב-Dashboard">${ICON.eye}</a>
+            <button class="btn sm" data-action="packets" data-id="${s.id}" title="חיפוש בפקטות של הסשן">${ICON.search}</button>
+            <button class="btn sm" data-action="note" data-id="${s.id}" title="עריכת הערה">${ICON.edit}</button>
             ${s.running
-              ? `<button class="btn sm danger" data-action="stop" data-id="${s.id}" title="עצירת הלכידה">■</button>`
-              : `<button class="btn sm danger" data-action="delete" data-id="${s.id}" title="מחיקת הסשן">🗑</button>`}
+              ? `<button class="btn sm danger" data-action="stop" data-id="${s.id}" title="עצירת הלכידה">${ICON.stop}</button>`
+              : `<button class="btn sm danger" data-action="delete" data-id="${s.id}" title="מחיקת הסשן">${ICON.trash}</button>`}
           </td>
         </tr>`).join('');
   }
@@ -865,10 +680,10 @@
         <td class="ltr">${new Date(p.time).toLocaleTimeString('he-IL', { hour12: false })}</td>
         <td class="ltr">${escapeHtml(endpoint(p.srcIp, p.srcPort))}</td>
         <td class="ltr">${escapeHtml(endpoint(p.dstIp, p.dstPort))}</td>
-        <td><span class="badge proto">${escapeHtml(p.protocol || '?')}</span></td>
+        <td><span class="proto" style="--c:${protoColor(p.protocol)}">${escapeHtml(p.protocol || '?')}</span></td>
         <td>${p.length}</td>
         <td class="ltr" style="white-space: normal; min-width: 220px;">${escapeHtml(p.info)}</td>
-        <td><button class="btn sm danger" data-delete-packet="${p.id}" title="מחיקת פקטה">🗑</button></td>
+        <td><button class="btn sm danger" data-delete-packet="${p.id}" title="מחיקת פקטה">${ICON.trash}</button></td>
       </tr>`).join(''));
 
     if (packets.length) oldestPacketId = packets[packets.length - 1].id;
@@ -922,14 +737,22 @@
   // ==================== כללי ====================
   async function loadMe() {
     me = await api('/api/me');
-    $('meName').textContent = '🛡️ ' + me.fullName;
+    $('meName').textContent = me.fullName;
     $('meEmail').textContent = me.email;
+    $('meAvatar').textContent = initials(me.fullName);
+    $('meAvatar').title = 'מנהל';
   }
 
   $('logoutBtn').addEventListener('click', async () => {
     await fetch('/api/logout', { method: 'POST' });
     window.location.href = 'Main.html';
   });
+
+  function updateClock() {
+    $('clock').textContent = new Date().toLocaleTimeString('he-IL', { hour12: false });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
 
   (async () => {
     await loadMe();
