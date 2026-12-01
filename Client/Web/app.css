@@ -7,12 +7,61 @@ body.app { display: flex; }
 
 /* ==================== Sidebar ==================== */
 .sidebar {
-  width: 250px; flex-shrink: 0;
+  width: var(--side-w, 250px); flex-shrink: 0;
   position: sticky; top: 0; height: 100vh;
   display: flex; flex-direction: column;
   background: linear-gradient(180deg, rgba(20, 20, 24, 0.97) 0%, rgba(12, 12, 15, 0.97) 100%);
   border-inline-end: 1px solid var(--border);
   z-index: 6;
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Drag handle on the sidebar's inner edge: drag to resize, double-click to collapse */
+.side-resizer {
+  position: absolute; top: 0; bottom: 0; inset-inline-end: -5px; width: 10px;
+  cursor: col-resize; z-index: 7; touch-action: none;
+}
+.side-resizer::after {
+  content: ''; position: absolute; top: 50%; inset-inline-start: 4px;
+  width: 2px; height: 44px; border-radius: 2px; transform: translateY(-50%);
+  background: var(--border-2); transition: background 0.15s, height 0.15s, box-shadow 0.15s;
+}
+.side-resizer:hover::after, .side-resizer:focus-visible::after, body.resizing .side-resizer::after {
+  height: 80px; background: var(--accent); box-shadow: 0 0 12px var(--accent-glow);
+}
+.side-resizer:focus-visible { outline: none; }
+body.resizing { cursor: col-resize; user-select: none; }
+/* While dragging, the width follows the mouse directly (no easing lag) */
+body.resizing .sidebar { transition: none; }
+/* First paint at the saved width: no animation */
+body.no-anim .sidebar, body.no-anim .sidebar * { transition: none !important; }
+
+/* Words in the sidebar shrink and fade instead of jumping, so resizing looks smooth */
+.brand { transition: padding 0.3s ease, gap 0.3s ease; }
+nav { transition: padding 0.3s ease; }
+.side-action { transition: padding 0.3s ease; }
+.side-action .btn { transition: padding 0.3s ease, gap 0.3s ease, filter 0.15s, box-shadow 0.15s, transform 0.15s; }
+.brand-text, .sidebar .label, .side-user .who {
+  min-width: 0; max-width: 240px; overflow: hidden; white-space: nowrap;
+  transition: opacity 0.2s ease, max-width 0.3s ease;
+}
+.sidebar .label { display: inline-block; vertical-align: middle; text-overflow: ellipsis; }
+.nav-label { white-space: nowrap; overflow: hidden; transition: opacity 0.2s ease; }
+.side-user { flex-wrap: wrap; justify-content: center; transition: margin 0.3s ease, padding 0.3s ease; }
+
+/* Collapsed sidebar: icons only (desktop) */
+@media (min-width: 901px) {
+  body.side-collapsed .brand { gap: 0; padding-inline: 19px; }
+  body.side-collapsed .brand-text,
+  body.side-collapsed .sidebar .label,
+  body.side-collapsed .side-user .who { opacity: 0; max-width: 0; }
+  body.side-collapsed .nav-label { opacity: 0; }
+  body.side-collapsed .side-action { padding-inline: 14px; }
+  body.side-collapsed .side-action .btn { gap: 0; padding-inline: 0; }
+  body.side-collapsed nav { padding-inline: 10px; }
+  body.side-collapsed .nav-link { gap: 0; padding-inline: 19px; }
+  body.side-collapsed .nav-link.active::before { inset-inline-start: -10px; }
+  body.side-collapsed .side-user { margin-inline: 10px; padding-inline: 0; column-gap: 0; row-gap: 8px; }
 }
 .brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px; }
 .brand-text strong { display: block; color: #fff; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; }
@@ -26,8 +75,8 @@ nav { padding: 6px 12px; flex: 1; overflow-y: auto; }
   display: flex; align-items: center; gap: 11px;
   padding: 10px 12px; margin-bottom: 2px; border-radius: 10px;
   color: var(--muted); text-decoration: none;
-  font-size: 0.9rem; font-weight: 500;
-  transition: background 0.15s, color 0.15s;
+  font-size: 0.9rem; font-weight: 500; white-space: nowrap;
+  transition: background 0.15s, color 0.15s, padding 0.3s ease, gap 0.3s ease;
 }
 .nav-link svg { width: 18px; height: 18px; flex-shrink: 0; }
 .nav-link:hover { background: var(--panel-2); color: var(--text); }
@@ -326,6 +375,7 @@ pre.hex {
 @media (max-width: 900px) {
   body.app { flex-direction: column; }
   .sidebar { width: 100%; height: auto; position: static; border-inline-end: none; border-bottom: 1px solid var(--border); }
+  .side-resizer { display: none; }
   .brand { padding: 14px 16px; }
   .side-action { display: none; }
   nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }

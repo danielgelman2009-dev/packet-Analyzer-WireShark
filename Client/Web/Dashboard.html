@@ -73,24 +73,24 @@
   <div class="side-action">
     <button class="btn primary block" id="newCaptureBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      לכידה חדשה
+      <span class="label">לכידה חדשה</span>
     </button>
   </div>
   <nav>
     <div class="nav-label">לכידה</div>
     <a class="nav-link" href="#live" data-section="live">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
-      לכידה חיה
+      <span class="label">לכידה חיה</span>
     </a>
     <a class="nav-link" href="#sessions" data-section="sessions">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      הלכידות שלי
+      <span class="label">הלכידות שלי</span>
     </a>
     <div id="adminNav" style="display: none;">
       <div class="nav-label">מנהל</div>
       <a class="nav-link" href="Admin.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-        פאנל ניהול
+        <span class="label">פאנל ניהול</span>
       </a>
     </div>
   </nav>
@@ -104,6 +104,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
     </button>
   </div>
+  <div class="side-resizer" id="sideResizer" role="separator" aria-orientation="vertical" aria-label="רוחב התפריט" tabindex="0" title="גרור כדי לשנות את רוחב התפריט · לחיצה כפולה לכיווץ"></div>
 </aside>
 
 <div class="content">
@@ -277,6 +278,75 @@
   function deviceLabel(device) {
     return deviceNames[device] || (device.length > 26 ? '…' + device.slice(-24) : device);
   }
+
+  // ==================== תפריט צד: גרירה לשינוי רוחב ====================
+  (() => {
+    // MAX = the normal width: the sidebar can only be made narrower, never wider
+    const KEY = 'pa.sidebar', MIN = 200, MAX = 250, COLLAPSED = 76, SNAP = 140;
+    const side = document.querySelector('.sidebar'), handle = $('sideResizer');
+    let state = { w: MAX, collapsed: false };
+    try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* no storage: use the default */ }
+    state.w = Math.min(MAX, Math.max(MIN, Number(state.w) || MAX)); // a width saved before the limit is brought back into range
+
+    const show = (w, collapsed) => {
+      document.body.classList.toggle('side-collapsed', collapsed);
+      document.body.style.setProperty('--side-w', w + 'px');
+    };
+    const apply = () => show(state.collapsed ? COLLAPSED : state.w, state.collapsed);
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved, still works */ } };
+    // Where the sidebar rests: narrower than SNAP = icons only, otherwise between MIN and MAX.
+    // The width changes with an animation, so the move is visible.
+    const settle = w => {
+      if (w < SNAP) state.collapsed = true;
+      else { state.collapsed = false; state.w = Math.min(MAX, Math.max(MIN, Math.round(w))); }
+      apply();
+      save();
+    };
+    const toggle = () => { state.collapsed = !state.collapsed; apply(); save(); };
+
+    // When only icons show, the name of each button appears on hover
+    document.querySelectorAll('.sidebar .nav-link, .side-action .btn').forEach(el => { el.title = el.textContent.trim(); });
+
+    let dragging = false;
+    handle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      dragging = true;
+      document.body.classList.add('resizing');
+    });
+    // Live: while dragging, the sidebar (and the packet table next to it) follows the mouse at every width
+    handle.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const w = Math.min(MAX, Math.max(COLLAPSED, side.getBoundingClientRect().right - e.clientX));
+      show(w, w < SNAP);
+    });
+    // On release it glides to the nearest size it can rest at
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('resizing');
+      settle(side.getBoundingClientRect().width);
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+    handle.addEventListener('dblclick', toggle);
+    handle.addEventListener('keydown', e => {
+      // The sidebar is on the right, so moving the edge left makes it wider
+      const step = e.key === 'ArrowLeft' ? 16 : e.key === 'ArrowRight' ? -16 : 0;
+      if (step) {
+        e.preventDefault();
+        if (state.collapsed) { if (step > 0) settle(MIN); }       // from icons only: open to the narrowest width
+        else settle(state.w + step < MIN ? 0 : state.w + step);   // below the narrowest width: icons only
+      }
+      if (e.key === 'Enter') toggle();
+    });
+
+    // First paint at the saved width without the slide animation
+    document.body.classList.add('no-anim');
+    apply();
+    void side.offsetWidth; // lay the page out at the saved width now, so the next change animates from it
+    document.body.classList.remove('no-anim');
+  })();
 
   // ==================== ניווט ====================
   function currentSection() {
