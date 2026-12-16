@@ -124,14 +124,19 @@ public sealed class SocketServer : BackgroundService
                 continue;
 
             _logger.LogInformation("UDP {Command} from {Ip}:{Port}", request.Command, fromIp, fromPort);
-            var response = HandleUdpRequest(request, fromIp, fromPort);
             try
             {
+                var response = HandleUdpRequest(request, fromIp, fromPort);
                 Protocol.SendDatagram(_udp, response, fromIp, fromPort);
             }
             catch (MySocketException ex)
             {
                 _logger.LogInformation("UDP answer to {Ip}:{Port} failed: {Error}", fromIp, fromPort, ex.Message);
+            }
+            catch (Exception ex)
+            {
+                // A bad datagram must never stop the UDP loop (or crash the process)
+                _logger.LogError(ex, "UDP request from {Ip}:{Port} failed", fromIp, fromPort);
             }
         }
     }
@@ -174,7 +179,18 @@ public sealed class SocketServer : BackgroundService
                 if (request == null)
                     break; // client closed the connection
 
-                var response = HandleRequest(request, session, client);
+                Response response;
+                try
+                {
+                    response = HandleRequest(request, session, client);
+                }
+                catch (Exception ex)
+                {
+                    // An unexpected error in one request (bad input, database error...) is logged and answered
+                    // with a general error. The client stays connected and gets no internal details.
+                    _logger.LogError(ex, "TCP request {Command} from {Remote} failed", request.Command, client.RemoteAddress);
+                    response = Protocol.Error("Server error while handling the request");
+                }
                 Protocol.Send(client, response);
 
                 if (string.Equals(request.Command, "QUIT", StringComparison.OrdinalIgnoreCase))
@@ -186,6 +202,12 @@ public sealed class SocketServer : BackgroundService
             if (!_stopping)
                 _logger.LogInformation("TCP client {Remote} dropped: {Error}", client.RemoteAddress, ex.Message);
         }
+        catch (Exception ex)
+        {
+            // Safety net: an exception that escapes a thread would end the whole process (website included).
+            // Here it only disconnects this one client.
+            _logger.LogError(ex, "TCP client {Remote} disconnected after an unexpected error", client.RemoteAddress);
+        }
         finally
         {
             client.Close();
@@ -196,8 +218,9 @@ public sealed class SocketServer : BackgroundService
 
     private Response HandleRequest(Request request, ClientSession session, MySocket client)
     {
+        // A missing argument AND an argument sent as null ({"email": null}) both become ""
         string Arg(string name) =>
-            request.Args != null && request.Args.TryGetValue(name, out var value) ? value : "";
+            request.Args != null && request.Args.TryGetValue(name, out var value) ? value ?? "" : "";
 
         var command = (request.Command ?? "").Trim().ToUpperInvariant();
 
@@ -259,6 +282,10 @@ public sealed class SocketServer : BackgroundService
 
     private static Response Login(string email, string password, ClientSession session)
     {
+        // Check the input before touching the database
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+            return Protocol.Error("LOGIN needs an email and a password");
+
         using var conn = DatabaseManager.Open();
         var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT id, full_name, role, password_hash FROM users WHERE email = $email";
