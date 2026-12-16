@@ -6,8 +6,8 @@ public static class DatabaseManager
 {
     public const string FileName = "DATA.GRIP";
 
-    // This user is always an admin (also if they register only later)
-    public const string InitialAdminEmail = "daniel.gelman172009@gmail.com";
+    // There is no built-in admin: registering on the site always creates a regular user.
+    // The first admin is created on the server computer itself with:  dotnet run -- create-admin  (AdminSetup.cs)
 
     // The database lives in the project folder (next to the .csproj), not in bin\,
     // so the app and DataGrip always work on the same file.
@@ -72,10 +72,16 @@ public static class DatabaseManager
         cmd.CommandText = """
             CREATE INDEX IF NOT EXISTS ix_packets_session ON packets(session_id, id);
             CREATE INDEX IF NOT EXISTS ix_sessions_user ON capture_sessions(user_id);
-            UPDATE users SET role = 'admin' WHERE email = $admin;
             """;
-        cmd.Parameters.AddWithValue("$admin", InitialAdminEmail);
         cmd.ExecuteNonQuery();
+    }
+
+    public static long CountAdmins()
+    {
+        using var conn = Open();
+        var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM users WHERE role = 'admin'";
+        return (long)cmd.ExecuteScalar()!;
     }
 
     // Deletes capture sessions matching whereClause together with their packets, in one transaction

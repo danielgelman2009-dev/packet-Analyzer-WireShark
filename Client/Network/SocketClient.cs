@@ -68,7 +68,7 @@ public static class SocketClient
             if (email == null)
                 return;
             Console.Write("Password: ");
-            var password = ReadPassword();
+            var password = ConsoleInput.ReadPassword();
 
             var login = CallTcp(socket, "LOGIN", ("email", email), ("password", password));
             if (login == null)
@@ -239,36 +239,5 @@ public static class SocketClient
               STATUS        live capture status
               QUIT          exit
             """);
-    }
-
-    // Reads the password without showing it on the screen
-    private static string ReadPassword()
-    {
-        if (Console.IsInputRedirected)
-            return Console.ReadLine() ?? "";
-
-        var password = new StringBuilder();
-        while (true)
-        {
-            var key = Console.ReadKey(intercept: true);
-            if (key.Key == ConsoleKey.Enter)
-                break;
-            if (key.Key == ConsoleKey.Backspace)
-            {
-                if (password.Length > 0)
-                {
-                    password.Length--;
-                    Console.Write("\b \b");
-                }
-                continue;
-            }
-            if (!char.IsControl(key.KeyChar))
-            {
-                password.Append(key.KeyChar);
-                Console.Write('*');
-            }
-        }
-        Console.WriteLine();
-        return password.ToString();
     }
 }

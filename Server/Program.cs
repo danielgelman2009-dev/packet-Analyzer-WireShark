@@ -14,6 +14,13 @@ if (args.Length > 0 && args[0].Equals("client", StringComparison.OrdinalIgnoreCa
     return;
 }
 
+// "dotnet run -- create-admin" creates the first admin (or promotes a user) - see AdminSetup.cs
+if (args.Length > 0 && args[0].Equals("create-admin", StringComparison.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = AdminSetup.Run();
+    return;
+}
+
 DatabaseManager.Initialize();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -65,6 +72,8 @@ builder.Services.AddSingleton<EmailService>();
 
 var app = builder.Build();
 app.Services.GetRequiredService<EmailService>(); // logs at startup whether email is configured
+if (DatabaseManager.CountAdmins() == 0)
+    app.Logger.LogWarning("There is no admin yet. Create one on this computer with CreateAdmin.bat (dotnet run -- create-admin).");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -118,17 +127,17 @@ app.MapPost("/api/register", (RegisterRequest req, EmailService mailer) =>
     var email = req.Email.Trim();
     using var conn = DatabaseManager.Open();
     var cmd = conn.CreateCommand();
+    // Registering on the site ALWAYS creates a regular user. An admin is made only by another admin
+    // (admin panel) or on the server computer itself (dotnet run -- create-admin).
     cmd.CommandText = """
         INSERT INTO users (full_name, email, phone, password_hash, created_at, role)
-        VALUES ($name, $email, $phone, $hash, $created, $role)
+        VALUES ($name, $email, $phone, $hash, $created, 'user')
         """;
     cmd.Parameters.AddWithValue("$name", req.FullName.Trim());
     cmd.Parameters.AddWithValue("$email", email);
     cmd.Parameters.AddWithValue("$phone", string.IsNullOrWhiteSpace(req.Phone) ? DBNull.Value : req.Phone.Trim());
     cmd.Parameters.AddWithValue("$hash", PasswordHasher.Hash(req.Password));
     cmd.Parameters.AddWithValue("$created", DateTime.UtcNow.ToString("o"));
-    cmd.Parameters.AddWithValue("$role",
-        string.Equals(email, DatabaseManager.InitialAdminEmail, StringComparison.OrdinalIgnoreCase) ? "admin" : "user");
 
     try
     {
