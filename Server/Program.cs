@@ -69,6 +69,8 @@ builder.Services.AddSingleton<CaptureService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<CaptureService>());
 builder.Services.AddHostedService<SocketServer>();
 builder.Services.AddSingleton<EmailService>();
+// One guard for the website AND the socket server, so wrong passwords are counted together
+builder.Services.AddSingleton<LoginGuard>();
 
 var app = builder.Build();
 app.Services.GetRequiredService<EmailService>(); // logs at startup whether email is configured
@@ -152,20 +154,33 @@ app.MapPost("/api/register", (RegisterRequest req, EmailService mailer) =>
     return Results.Ok(new { message = "ההרשמה בוצעה בהצלחה" });
 });
 
-app.MapPost("/api/login", async (LoginRequest req, HttpContext ctx) =>
+app.MapPost("/api/login", async (LoginRequest req, HttpContext ctx, LoginGuard guard) =>
 {
+    var email = (req.Email ?? "").Trim();
+
+    // Too many wrong passwords for this email lately - refuse without even checking the password
+    var locked = guard.LockedFor(email);
+    if (locked != null)
+        return LockedResult(locked.Value);
+
     long id;
     using (var conn = DatabaseManager.Open())
     {
         var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT id, password_hash FROM users WHERE email = $email";
-        cmd.Parameters.AddWithValue("$email", (req.Email ?? "").Trim());
+        cmd.Parameters.AddWithValue("$email", email);
 
         using var reader = cmd.ExecuteReader();
         if (!reader.Read() || !PasswordHasher.Verify(req.Password ?? "", reader.GetString(1)))
-            return Results.Json(new { message = "כתובת דוא״ל או סיסמה שגויה" }, statusCode: 401);
+        {
+            // This wrong password may be the one that locks the email
+            return guard.RecordFailure(email)
+                ? LockedResult(LoginGuard.LockDuration)
+                : Results.Json(new { message = "כתובת דוא״ל או סיסמה שגויה" }, statusCode: 401);
+        }
         id = reader.GetInt64(0);
         reader.Close();
+        guard.RecordSuccess(email);
 
         var touch = conn.CreateCommand();
         touch.CommandText = "UPDATE users SET last_login_at = $t WHERE id = $id";
@@ -659,6 +674,12 @@ app.Run();
 // ==================== Helpers ====================
 
 static long UserId(ClaimsPrincipal user) => long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+// 429 Too Many Requests = the standard HTTP answer for "you tried too many times, wait"
+static IResult LockedResult(TimeSpan left) => Results.Json(new
+{
+    message = $"יותר מדי ניסיונות התחברות שגויים. נסה שוב בעוד {Math.Ceiling(left.TotalMinutes)} דקות",
+}, statusCode: StatusCodes.Status429TooManyRequests);
 
 static UserRecord? LoadUser(long id)
 {

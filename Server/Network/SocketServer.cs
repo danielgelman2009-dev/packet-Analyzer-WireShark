@@ -17,15 +17,17 @@ public sealed class SocketServer : BackgroundService
     public const int UdpPort = 5051;           // Port for UDP
 
     private readonly CaptureService _capture;
+    private readonly LoginGuard _loginGuard; // the same object the website uses - wrong passwords count together
     private readonly ILogger<SocketServer> _logger;
     private readonly ConcurrentDictionary<MySocket, byte> _clients = new();
     private MySocket? _listener;
     private MySocket? _udp;
     private volatile bool _stopping;
 
-    public SocketServer(CaptureService capture, ILogger<SocketServer> logger)
+    public SocketServer(CaptureService capture, LoginGuard loginGuard, ILogger<SocketServer> logger)
     {
         _capture = capture;
+        _loginGuard = loginGuard;
         _logger = logger;
     }
 
@@ -195,6 +197,14 @@ public sealed class SocketServer : BackgroundService
 
                 if (string.Equals(request.Command, "QUIT", StringComparison.OrdinalIgnoreCase))
                     break;
+
+                // Too many wrong passwords on this one connection (even if each try used a different email)
+                if (session.FailedLogins >= LoginGuard.MaxFailures)
+                {
+                    _logger.LogWarning("TCP client {Remote} disconnected after {Count} failed logins",
+                        client.RemoteAddress, session.FailedLogins);
+                    break;
+                }
             }
         }
         catch (Exception ex) when (ex is MySocketException or InvalidDataException or JsonException)
@@ -280,23 +290,46 @@ public sealed class SocketServer : BackgroundService
 
     // ==================== Commands ====================
 
-    private static Response Login(string email, string password, ClientSession session)
+    private Response Login(string email, string password, ClientSession session)
     {
         // Check the input before touching the database
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
             return Protocol.Error("LOGIN needs an email and a password");
+        email = email.Trim();
+
+        // Too many wrong passwords for this email lately (here or on the website) - don't even check the password
+        var locked = _loginGuard.LockedFor(email);
+        if (locked != null)
+        {
+            session.FailedLogins++;
+            return LoginFailed(LockedMessage(locked.Value), session);
+        }
 
         using var conn = DatabaseManager.Open();
         var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT id, full_name, role, password_hash FROM users WHERE email = $email";
-        cmd.Parameters.AddWithValue("$email", email.Trim());
+        cmd.Parameters.AddWithValue("$email", email);
         using var r = cmd.ExecuteReader();
         if (!r.Read() || !PasswordHasher.Verify(password, r.GetString(3)))
-            return Protocol.Error("Wrong email or password");
+        {
+            session.FailedLogins++;
+            var message = _loginGuard.RecordFailure(email) ? LockedMessage(LoginGuard.LockDuration) : "Wrong email or password";
+            return LoginFailed(message, session);
+        }
 
+        _loginGuard.RecordSuccess(email);
         session.UserId = r.GetInt64(0);
         return Protocol.Ok($"Welcome {r.GetString(1)}", new { fullName = r.GetString(1), role = r.GetString(2) });
     }
+
+    private static string LockedMessage(TimeSpan left) =>
+        $"Too many wrong passwords for this email. Try again in {Math.Ceiling(left.TotalMinutes)} minutes.";
+
+    // On the last allowed failure the client is told that the connection is about to close (HandleClient closes it)
+    private static Response LoginFailed(string message, ClientSession session) =>
+        Protocol.Error(session.FailedLogins >= LoginGuard.MaxFailures
+            ? message + " Too many failed logins on this connection - disconnecting."
+            : message);
 
     private static Response Stats(long userId)
     {
@@ -369,6 +402,7 @@ public sealed class SocketServer : BackgroundService
     private sealed class ClientSession
     {
         public long? UserId { get; set; }
+        public int FailedLogins { get; set; } // wrong passwords on this connection
     }
 
     private sealed record SocketUser(long Id, string FullName, string Email, string Role);
