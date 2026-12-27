@@ -30,6 +30,8 @@
   td.actions .btn.sm { padding: 6px 8px; }
   #users th, #users td { padding-left: 8px; padding-right: 8px; }
   #users .ltr { font-size: 0.74rem; }
+  .badge.ok { color: #4ade80; background: rgba(var(--success-rgb), 0.1); border-color: rgba(var(--success-rgb), 0.3); }
+  .capture-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 </style>
 </head>
 <body class="app admin">
@@ -134,6 +136,7 @@
               <option value="">כל התפקידים</option>
               <option value="admin">מנהלים</option>
               <option value="user">משתמשים</option>
+              <option value="pending">ממתינים לאישור לכידה</option>
             </select>
           </div>
           <button class="btn primary" id="addUserBtn">
@@ -143,7 +146,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>שם מלא</th><th>דוא״ל</th><th>טלפון</th><th>תפקיד</th><th>נרשם</th><th>התחבר לאחרונה</th><th>לכידות</th><th>פעולות</th></tr></thead>
+            <thead><tr><th>#</th><th>שם מלא</th><th>דוא״ל</th><th>טלפון</th><th>תפקיד</th><th>הרשאת לכידה</th><th>נרשם</th><th>התחבר לאחרונה</th><th>לכידות</th><th>פעולות</th></tr></thead>
             <tbody id="usersRows"></tbody>
           </table>
         </div>
@@ -502,12 +505,13 @@
   function renderUsers() {
     const q = $('userSearch').value.trim().toLowerCase();
     const role = $('roleFilter').value;
+    const matchesRole = u => !role || (role === 'pending' ? u.role !== 'admin' && !u.canCapture : u.role === role);
     const list = users.filter(u =>
-      (!role || u.role === role) &&
+      matchesRole(u) &&
       (!q || [u.fullName, u.email, u.phone].some(v => (v || '').toLowerCase().includes(q))));
 
     $('usersRows').innerHTML = list.length === 0
-      ? '<tr><td colspan="9" class="empty">לא נמצאו משתמשים</td></tr>'
+      ? '<tr><td colspan="10" class="empty">לא נמצאו משתמשים</td></tr>'
       : list.map(u => {
           const self = u.id === me.id;
           return `<tr>
@@ -516,6 +520,7 @@
             <td class="ltr">${escapeHtml(u.email)}</td>
             <td class="ltr">${escapeHtml(u.phone || '—')}</td>
             <td>${roleBadge(u.role)}</td>
+            <td>${captureCell(u)}</td>
             <td class="muted" title="${formatDate(u.createdAt)}">${formatDay(u.createdAt)}</td>
             <td class="muted" title="${formatDate(u.lastLoginAt)}">${formatDay(u.lastLoginAt)}</td>
             <td>${u.sessions}</td>
@@ -526,6 +531,16 @@
             </td>
           </tr>`;
         }).join('');
+  }
+
+  // The approval is given once and stays saved, so the user never has to ask again for each capture
+  function captureCell(u) {
+    if (u.role === 'admin')
+      return '<span class="muted">תמיד (מנהל)</span>';
+    if (u.canCapture)
+      return `<div class="capture-cell"><span class="badge ok">מאושר</span>
+        <button class="btn sm" data-action="capture" data-allow="0" data-id="${u.id}" title="ביטול ההרשאה ללכוד">ביטול</button></div>`;
+    return `<button class="btn sm primary" data-action="capture" data-allow="1" data-id="${u.id}" title="אישור חד-פעמי: מעכשיו המשתמש יוכל ללכוד">אשר לכידה</button>`;
   }
 
   $('userSearch').addEventListener('input', renderUsers);
@@ -565,6 +580,16 @@
       $('uPassword').required = false;
       showDialogError('userError', '');
       $('userDialog').showModal();
+    }
+
+    if (btn.dataset.action === 'capture') {
+      const allowed = btn.dataset.allow === '1';
+      if (!allowed && !confirm(`לבטל ל${user.fullName} את ההרשאה ללכוד? אם הוא לוכד עכשיו, הלכידה תיעצר.`)) return;
+      try {
+        const res = await api(`/api/admin/users/${user.id}/capture`, { method: 'POST', body: JSON.stringify({ allowed }) });
+        toast(res.message);
+        await loadUsers();
+      } catch (err) { toast(err.message, false); }
     }
 
     if (btn.dataset.action === 'password') {

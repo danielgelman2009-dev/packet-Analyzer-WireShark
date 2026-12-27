@@ -208,6 +208,7 @@ app.MapGet("/api/me", (ClaimsPrincipal user) => Results.Ok(new
     fullName = user.FindFirstValue(ClaimTypes.Name),
     email = user.FindFirstValue(ClaimTypes.Email),
     role = user.FindFirstValue(ClaimTypes.Role),
+    canCapture = DatabaseManager.CanCapture(UserId(user)), // the dashboard disables "start capture" without it
 })).RequireAuthorization();
 
 // ==================== Capture ====================
@@ -229,6 +230,10 @@ app.MapGet("/api/capture/status", (CaptureService capture) => Results.Ok(capture
 
 app.MapPost("/api/capture/start", (StartCaptureRequest req, CaptureService capture, ClaimsPrincipal user) =>
 {
+    // Capturing shows other people's traffic, so a regular user needs an admin's approval first (given once)
+    if (!DatabaseManager.CanCapture(UserId(user)))
+        return Results.Json(new { message = "אין לך הרשאה ללכוד. מנהל צריך לאשר אותך פעם אחת בפאנל הניהול." }, statusCode: 403);
+
     try
     {
         var sessionId = capture.Start(req.Device, req.Filter, UserId(user));
@@ -417,7 +422,7 @@ admin.MapGet("/users", () =>
     cmd.CommandText = """
         SELECT u.id, u.full_name, u.email, u.phone, u.role, u.created_at,
                (SELECT COUNT(*) FROM capture_sessions s WHERE s.user_id = u.id),
-               u.last_login_at
+               u.last_login_at, u.can_capture
         FROM users u
         ORDER BY u.id
         """;
@@ -435,6 +440,7 @@ admin.MapGet("/users", () =>
             createdAt = r.GetString(5),
             sessions = r.GetInt64(6),
             lastLoginAt = r.IsDBNull(7) ? null : r.GetString(7),
+            canCapture = r.GetInt64(8) == 1, // the admin's approval; admins can capture anyway
         });
     }
     return Results.Ok(users);
@@ -521,6 +527,31 @@ admin.MapPost("/users/{id:long}/role", (long id, RoleRequest req, ClaimsPrincipa
     cmd.Parameters.AddWithValue("$role", req.Role);
     cmd.Parameters.AddWithValue("$id", id);
     return cmd.ExecuteNonQuery() == 0 ? Results.NotFound() : Results.Ok();
+});
+
+// Approve a user to capture, or take the approval back. It is given ONCE and stays saved in the database,
+// so the user does not need a new approval for every capture.
+admin.MapPost("/users/{id:long}/capture", (long id, CapturePermissionRequest req, CaptureService capture) =>
+{
+    using var conn = DatabaseManager.Open();
+    var cmd = conn.CreateCommand();
+    cmd.CommandText = "UPDATE users SET can_capture = $allowed WHERE id = $id RETURNING role";
+    cmd.Parameters.AddWithValue("$allowed", req.Allowed ? 1 : 0);
+    cmd.Parameters.AddWithValue("$id", id);
+    if (cmd.ExecuteScalar() is not string role)
+        return Results.NotFound();
+
+    if (req.Allowed)
+        return Results.Ok(new { message = "המשתמש אושר ללכידה" });
+
+    // Taking the approval back also stops a capture that user is running right now (an admin may still capture)
+    var status = capture.Status;
+    if (role != "admin" && status.Running && status.OwnerId == id)
+    {
+        capture.Stop();
+        return Results.Ok(new { message = "ההרשאה בוטלה, והלכידה שהמשתמש הריץ נעצרה" });
+    }
+    return Results.Ok(new { message = "ההרשאה ללכוד בוטלה" });
 });
 
 admin.MapDelete("/users/{id:long}", (long id, ClaimsPrincipal user, CaptureService capture) =>
@@ -736,4 +767,5 @@ record RoleRequest(string Role);
 record AdminUserRequest(string FullName, string Email, string? Phone, string Role, string? Password);
 record PasswordRequest(string Password);
 record SessionNoteRequest(string? Note);
+record CapturePermissionRequest(bool Allowed);
 record UserRecord(long Id, string FullName, string Email, string Role);

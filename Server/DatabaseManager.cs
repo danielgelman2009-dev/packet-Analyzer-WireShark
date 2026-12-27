@@ -68,6 +68,9 @@ public static class DatabaseManager
         EnsureColumn(conn, "users", "role", "TEXT NOT NULL DEFAULT 'user'");
         EnsureColumn(conn, "users", "last_login_at", "TEXT");
         EnsureColumn(conn, "capture_sessions", "note", "TEXT");
+        // 1 = an admin approved this user to capture. Given once and kept until an admin takes it back.
+        // New users start without it (0); admins can always capture, whatever this column says.
+        EnsureColumn(conn, "users", "can_capture", "INTEGER NOT NULL DEFAULT 0");
 
         cmd.CommandText = """
             CREATE INDEX IF NOT EXISTS ix_packets_session ON packets(session_id, id);
@@ -82,6 +85,17 @@ public static class DatabaseManager
         var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT COUNT(*) FROM users WHERE role = 'admin'";
         return (long)cmd.ExecuteScalar()!;
+    }
+
+    // May this user start a capture? An admin always may; a regular user only after an admin approved them.
+    // Read from the database every time (not from the login cookie), so a change by the admin applies at once.
+    public static bool CanCapture(long userId)
+    {
+        using var conn = Open();
+        var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT role = 'admin' OR can_capture = 1 FROM users WHERE id = $id";
+        cmd.Parameters.AddWithValue("$id", userId);
+        return cmd.ExecuteScalar() is long allowed && allowed == 1;
     }
 
     // Deletes capture sessions matching whereClause together with their packets, in one transaction

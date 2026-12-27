@@ -98,6 +98,28 @@
     .form-group:focus-within .input-icon {
       color: var(--accent);
     }
+    /* The lock in the password field is a button: click it to show / hide the password */
+    .pw-lock {
+      pointer-events: auto;
+      inset-inline-start: 10px;
+      padding: 4px;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+    }
+    .pw-lock:hover {
+      color: var(--accent);
+      background: var(--panel-3);
+    }
+    .pw-lock:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    /* Edge has its own built-in eye - hide it so there aren't two buttons */
+    #passwordInput::-ms-reveal {
+      display: none;
+    }
     .form-options {
       display: flex;
       justify-content: space-between;
@@ -210,7 +232,7 @@
 <input class="input-field" id="emailInput" placeholder="כתובת דוא״ל" required="" type="email"/>
 </div>
 <div class="form-group">
-<span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+<button class="input-icon pw-lock" id="pwLock" type="button" aria-label="הצג סיסמה" title="הצג סיסמה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
 <input class="input-field" id="passwordInput" placeholder="סיסמה" required="" type="password"/>
 </div>
 <div class="form-options">
@@ -235,6 +257,25 @@
   const emailInput = document.getElementById('emailInput');
   const passwordInput = document.getElementById('passwordInput');
   const statusAlert = document.getElementById('statusAlert');
+
+  // ==================== המנעול: הצגה / הסתרה של הסיסמה ====================
+  // מנעול סגור = הסיסמה מוסתרת, מנעול פתוח = הסיסמה גלויה
+  const pwLock = document.getElementById('pwLock');
+  const LOCK_ICON = shackle => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+    + '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="' + shackle + '"/></svg>';
+  const LOCK_CLOSED = LOCK_ICON('M8 11V7a4 4 0 0 1 8 0v4');
+  const LOCK_OPEN = LOCK_ICON('M8 11V7a4 4 0 0 1 7.9-.9');
+
+  // mousedown is cancelled so the click doesn't take the focus away from the password field
+  pwLock.addEventListener('mousedown', e => e.preventDefault());
+  pwLock.addEventListener('click', () => {
+    const show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    pwLock.innerHTML = show ? LOCK_OPEN : LOCK_CLOSED;
+    pwLock.title = show ? 'הסתר סיסמה' : 'הצג סיסמה';
+    pwLock.setAttribute('aria-label', pwLock.title);
+    passwordInput.focus();
+  });
 
   // Already logged in (e.g. "remember me") → go straight to the dashboard
   fetch('/api/me').then(res => {

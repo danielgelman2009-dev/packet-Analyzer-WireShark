@@ -14,6 +14,7 @@
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
   .controls .field { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 200px; }
   .controls .field label { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+  .hint.warn { color: #f59e0b; font-weight: 600; } /* no approval to capture yet */
   .capture-status { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; font-size: 0.84rem; color: var(--muted); }
   .capture-status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); }
   .capture-status .dot.live { background: var(--success); box-shadow: 0 0 0 4px rgba(var(--success-rgb), 0.18), 0 0 12px var(--success); animation: pulse 1.2s infinite; }
@@ -123,7 +124,7 @@
     <section id="live">
       <div class="live-grid">
         <div class="card" id="controlsCard">
-          <div class="card-head"><h2>שליטה בלכידה</h2><span class="hint">בחר כרטיס רשת, פילטר (לא חובה) ולחץ "התחל לכידה"</span></div>
+          <div class="card-head"><h2>שליטה בלכידה</h2><span class="hint" id="controlsHint">בחר כרטיס רשת, פילטר (לא חובה) ולחץ "התחל לכידה"</span></div>
           <div class="controls">
             <div class="field">
               <label for="deviceSelect">כרטיס רשת</label>
@@ -219,6 +220,7 @@
   let sessionId = Number(new URLSearchParams(location.search).get('session')) || null;
   let viewingOldSession = !!sessionId;
   let me = null;
+  let meCheckedAt = 0; // when we last asked the server whether an admin approved us to capture
   let knownProtocols = new Set();
   let devicesLoaded = false;
   let deviceNames = {};
@@ -462,7 +464,19 @@
     $('livePillText').textContent = !s.running ? 'אין לכידה פעילה'
       : mine ? `לוכד · ${s.captured.toLocaleString()} פקטות` : 'משתמש אחר לוכד';
 
-    $('startBtn').disabled = s.running || !devicesLoaded;
+    // Waiting for an admin's approval: check again every few seconds, so the button opens without reloading the page
+    if (me && !me.canCapture && Date.now() - (meCheckedAt || 0) > 5000) {
+      meCheckedAt = Date.now();
+      me.canCapture = (await api('/api/me')).canCapture;
+    }
+    const allowed = !!me?.canCapture;
+    $('controlsHint').textContent = allowed
+      ? 'בחר כרטיס רשת, פילטר (לא חובה) ולחץ "התחל לכידה"'
+      : 'אין לך עדיין הרשאה ללכוד. מנהל צריך לאשר אותך פעם אחת בפאנל הניהול.';
+    $('controlsHint').classList.toggle('warn', !allowed);
+    $('startBtn').title = allowed ? '' : 'מחכה לאישור מנהל';
+
+    $('startBtn').disabled = s.running || !devicesLoaded || !allowed;
     $('stopBtn').disabled = !s.running || (!mine && me?.role !== 'admin');
     $('deviceSelect').disabled = s.running;
     $('filterInput').disabled = s.running;
