@@ -236,7 +236,7 @@
 <input class="input-field" id="passwordInput" placeholder="סיסמה" required="" type="password"/>
 </div>
 <div class="form-options">
-<label class="checkbox-label">
+<label class="checkbox-label" title="מסומן: תישאר מחובר 30 יום, גם אחרי סגירת הדפדפן. לא מסומן: תתנתק כשתסגור את הדפדפן, או אחרי 30 דקות בלי שימוש">
 <input id="rememberMe" type="checkbox"/>
 <span>זכור אותי</span>
 </label>
@@ -281,6 +281,31 @@
   fetch('/api/me').then(res => {
     if (res.ok) window.location.href = 'Dashboard.html';
   });
+
+  // ==================== זכור אותי ====================
+  // The login itself is kept by the server's cookie (30 days when the box is checked).
+  // Here we only remember the email on this computer, so after logging out it is already filled in.
+  const rememberMe = document.getElementById('rememberMe');
+  const REMEMBERED_EMAIL = 'pa_remembered_email';
+  // The browser's privacy settings can block localStorage (it then throws an error).
+  // In that case the email is just not remembered - the rest of the page must keep working.
+  function withStorage(action) {
+    try { return action(localStorage); } catch { return null; }
+  }
+  function loadRememberedEmail() {
+    const saved = withStorage(s => s.getItem(REMEMBERED_EMAIL));
+    if (saved) {
+      emailInput.value = saved;
+      rememberMe.checked = true;
+    }
+  }
+  function saveRememberedEmail(email) {
+    withStorage(s => rememberMe.checked
+      ? s.setItem(REMEMBERED_EMAIL, email)
+      : s.removeItem(REMEMBERED_EMAIL));  // unchecked = forget the email on this computer
+  }
+  loadRememberedEmail();
+
   function showAlert(message, isSuccess) {
     statusAlert.textContent = message;
     statusAlert.className = 'status-alert show ' + (isSuccess ? 'success' : 'error');
@@ -300,10 +325,11 @@
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, rememberMe: document.getElementById('rememberMe').checked })
+        body: JSON.stringify({ email, password, rememberMe: rememberMe.checked })
       });
       const data = await res.json();
       if (res.ok) {
+        saveRememberedEmail(email);
         showAlert('✅ ' + data.message + ', ' + data.fullName, true);
         setTimeout(() => {
           window.location.href = 'Dashboard.html';

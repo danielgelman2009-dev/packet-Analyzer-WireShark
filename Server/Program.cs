@@ -28,14 +28,18 @@ builder.WebHost.UseUrls("http://localhost:5000");
 // Secrets (the site's email password) live outside the project folder - see EmailService.cs
 builder.Configuration.AddUserSecrets<Program>(optional: true);
 
+// How long a login lasts - the login sets one of these, by the "remember me" box (see /api/login)
+var rememberMeFor = TimeSpan.FromDays(30);
+var sessionIdleLimit = TimeSpan.FromMinutes(30);
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Cookie.Name = "pa_auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
-        options.ExpireTimeSpan = TimeSpan.FromDays(7);
-        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = sessionIdleLimit;  // only used if a login does not set its own time
+        options.SlidingExpiration = true;           // using the site moves the end time forward
         // API calls get 401/403 instead of a redirect to a login page
         options.Events.OnRedirectToLogin = ctx =>
         {
@@ -190,8 +194,15 @@ app.MapPost("/api/login", async (LoginRequest req, HttpContext ctx, LoginGuard g
     }
 
     var user = LoadUser(id)!;
+    // "Remember me" checked: a cookie saved on the computer for 30 days, so closing the browser
+    // or restarting the computer does not log out.
+    // Not checked: a cookie that the browser forgets when it closes. Edge often keeps running in the
+    // background after its window is closed (and then keeps that cookie), so the login also ends
+    // after 30 minutes without using the site. Every request moves that time forward (SlidingExpiration),
+    // so someone who is using the site (or has the dashboard open) is not logged out.
+    var loginFor = req.RememberMe ? rememberMeFor : sessionIdleLimit;
     await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, CreatePrincipal(user),
-        new AuthenticationProperties { IsPersistent = req.RememberMe });
+        new AuthenticationProperties { IsPersistent = req.RememberMe, ExpiresUtc = DateTimeOffset.UtcNow.Add(loginFor) });
 
     return Results.Ok(new { message = "התחברת בהצלחה", fullName = user.FullName, role = user.Role });
 });
